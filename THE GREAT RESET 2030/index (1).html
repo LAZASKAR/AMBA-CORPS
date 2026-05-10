@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AMBA CORPS — The Fund Manager Startup</title>
+
+    <!-- Fonts: Orbitron + Rajdhani + Barlow Condensed + Space Mono + Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=Barlow+Condensed:wght@300;400;600;700;900&family=Space+Mono:wght@400;700&family=Outfit:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* ═══════════════════════════════════════════════
+           CSS VARIABLES & ROOT
+        ═══════════════════════════════════════════════ */
+        :root {
+            --gold: #f5c842;
+            --gold-dim: #c9a020;
+            --blue: #00aaff;
+            --cyan: #00e5ff;
+            --red: #ff2d55;
+            --bg: #03050a;
+            --bg2: #060a14;
+            --panel: rgba(6, 12, 26, 0.75);
+            --border: rgba(0, 170, 255, 0.12);
+            --border-gold: rgba(245, 200, 66, 0.2);
+        }
+
+        /* ═══ SCROLLBAR ═══ */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 10px; }
+
+        /* ═══ CURSOR ═══ */
+        * { cursor: auto; }
+
+        /* ═══ BASE ═══ */
+        html, body { background-color: var(--bg); color: #d4dff0; font-family: 'Outfit', sans-serif; overflow-x: hidden; }
+
+        /* ═══ NOISE TEXTURE ═══ */
+        body::before {
+            content: '';
+            position: fixed; inset: 0; z-index: 1; pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+            opacity: 0.35;
+        }
+
+        /* ═══ GRID LINES ═══ */
+        .grid-bg {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background-image:
+                linear-gradient(rgba(0,170,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,170,255,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        /* ═══ CANVAS BACKGROUND ═══ */
+        #bg-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+        /* ═══ FONTS ═══ */
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+        .font-rajdhani { font-family: 'Rajdhani', sans-serif; }
+        .font-barlow { font-family: 'Barlow Condensed', sans-serif; }
+        .font-mono2 { font-family: 'Space Mono', monospace; }
+
+        /* ═══ TEXT EFFECTS ═══ */
+        .text-gold { color: var(--gold); }
+        .text-electric { color: var(--cyan); }
+
+        .text-gradient-gold {
+            background: linear-gradient(135deg, #f5c842 0%, #ff9500 40%, #f5c842 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .text-gradient-blue {
+            background: linear-gradient(135deg, #00aaff 0%, #00e5ff 50%, #a855f7 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .text-gradient-fire {
+            background: linear-gradient(135deg, #fff 0%, #00e5ff 40%, #a855f7 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+
+        .glow-text-blue { text-shadow: 0 0 30px rgba(0,229,255,0.6), 0 0 60px rgba(0,170,255,0.3); }
+        .glow-text-gold { text-shadow: 0 0 30px rgba(245,200,66,0.8), 0 0 60px rgba(245,200,66,0.3); }
+        .glow-text-red { color: var(--red); text-shadow: 0 0 20px rgba(255,45,85,0.9), 0 0 40px rgba(255,45,85,0.4); font-weight: 900; }
+
+        /* ═══ GLITCH ═══ */
+        @keyframes glitch1 {
+            0%,92%,100%{clip-path:none;transform:translate(0,0)}
+            93%{clip-path:inset(40% 0 45% 0);transform:translate(-2px,0)}
+            96%{clip-path:inset(20% 0 60% 0);transform:translate(2px,0)}
+        }
+        @keyframes glitch2 {
+            0%,92%,100%{clip-path:none;transform:translate(0,0)}
+            94%{clip-path:inset(60% 0 20% 0);transform:translate(2px,0)}
+            97%{clip-path:inset(10% 0 75% 0);transform:translate(-1px,0)}
+        }
+        .glitch-wrap { position: relative; display: inline-block; }
+        .glitch-wrap::before, .glitch-wrap::after {
+            content: attr(data-text); position: absolute; inset: 0;
+            font-family: inherit; font-size: inherit; font-weight: inherit;
+            color: inherit;
+        }
+        .glitch-wrap::before { color: #00e5ff; animation: glitch1 7s infinite linear; opacity: 0.6; }
+        .glitch-wrap::after { color: var(--gold); animation: glitch2 9s infinite linear; opacity: 0.5; }
+
+        /* ═══ TYPEWRITER ═══ */
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+        .typewriter-cursor::after { content:'|'; animation: blink 1s infinite; color: var(--cyan); }
+
+        /* ═══ SCAN LINE ═══ */
+        @keyframes scanline {
+            0%{transform:translateY(-100%)} 100%{transform:translateY(100vh)}
+        }
+        .scanline {
+            position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 2; pointer-events: none;
+            background: linear-gradient(90deg, transparent, rgba(0,229,255,0.12), transparent);
+            animation: scanline 12s linear infinite;
+        }
+
+        /* ═══ GLASS PANELS ═══ */
+        .glass {
+            background: var(--panel);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.04);
+        }
+        .glass-gold {
+            background: rgba(10, 8, 0, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-gold);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.6), inset 0 1px 0 rgba(245,200,66,0.05);
+        }
+
+        /* ═══ CARD HOVER ═══ */
+        .card-hover {
+            transition: all 0.35s cubic-bezier(.16,1,.3,1);
+            position: relative; overflow: hidden;
+        }
+        .card-hover::before {
+            content: ''; position: absolute; inset: 0; opacity: 0;
+            background: radial-gradient(circle at 50% 0%, rgba(0,170,255,0.08) 0%, transparent 70%);
+            transition: opacity 0.35s;
+        }
+        .card-hover:hover::before { opacity: 1; }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0,229,255,0.35);
+            box-shadow: 0 16px 40px rgba(0,0,0,0.7), 0 0 25px rgba(0,170,255,0.12), inset 0 1px 0 rgba(255,255,255,0.06);
+        }
+        .card-hover-gold:hover {
+            border-color: rgba(245,200,66,0.4);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.7), 0 0 40px rgba(245,200,66,0.15);
+        }
+
+        /* ═══ BLOB ANIMATION ═══ */
+        @keyframes blob {
+            0%{transform:translate(0,0) scale(1)}
+            50%{transform:translate(30px,-40px) scale(1.08)}
+            100%{transform:translate(0,0) scale(1)}
+        }
+        .blob { animation: blob 18s infinite alternate ease-in-out; will-change: transform; }
+        .blob-delay-1 { animation-delay: 2s; }
+        .blob-delay-2 { animation-delay: 5s; }
+        .blob-delay-3 { animation-delay: 8s; }
+
+        /* ═══ FLOATING SHAPES ═══ */
+        @keyframes float { 0%,100%{transform:translateY(0) rotate(0deg)} 50%{transform:translateY(-20px) rotate(3deg)} }
+        @keyframes floatR { 0%,100%{transform:translateY(0) rotate(0deg)} 50%{transform:translateY(-15px) rotate(-4deg)} }
+        .float-anim { animation: float 6s ease-in-out infinite; }
+        .float-anim-r { animation: floatR 8s ease-in-out infinite; }
+
+        /* ═══ PULSE RING ═══ */
+        @keyframes pulse-ring { 0%{transform:scale(0.9);opacity:1} 100%{transform:scale(1.6);opacity:0} }
+        .pulse-ring::after {
+            content:''; position:absolute; inset:-6px; border-radius:50%;
+            border:2px solid currentColor; animation: pulse-ring 1.8s cubic-bezier(0.215,0.610,0.355,1.000) infinite;
+        }
+
+        /* ═══ SCROLL REVEAL ═══ */
+        .reveal-up { opacity:0; transform:translateY(50px); transition: all 0.9s cubic-bezier(.16,1,.3,1); will-change: opacity, transform; }
+        .reveal-left { opacity:0; transform:translateX(-50px); transition: all 0.9s cubic-bezier(.16,1,.3,1); will-change: opacity, transform; }
+        .reveal-right { opacity:0; transform:translateX(50px); transition: all 0.9s cubic-bezier(.16,1,.3,1); will-change: opacity, transform; }
+        .reveal-scale { opacity:0; transform:scale(0.88); transition: all 0.9s cubic-bezier(.16,1,.3,1); will-change: opacity, transform; }
+        .is-visible { opacity:1 !important; transform:translate(0,0) scale(1) !important; will-change: auto; }
+
+        .delay-100{transition-delay:100ms} .delay-200{transition-delay:200ms}
+        .delay-300{transition-delay:300ms} .delay-400{transition-delay:400ms}
+        .delay-500{transition-delay:500ms} .delay-600{transition-delay:600ms}
+
+        /* ═══ NAVBAR ═══ */
+        #navbar { transition: all 0.4s ease; }
+        #navbar.scrolled {
+            background: rgba(3,5,10,0.92);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 4px 30px rgba(0,0,0,0.6);
+            padding-top: 1rem; padding-bottom: 1rem;
+        }
+        .nav-link {
+            font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 0.8rem;
+            letter-spacing: 0.12em; text-transform: uppercase; color: rgba(212,223,240,0.7);
+            transition: all 0.3s; position: relative; padding: 4px 0;
+        }
+        .nav-link::after {
+            content:''; position:absolute; bottom:-2px; left:0; right:100%; height:1px;
+            background: var(--cyan); transition: right 0.3s ease;
+        }
+        .nav-link:hover { color: var(--cyan); }
+        .nav-link:hover::after { right: 0; }
+
+        /* ═══ SECTION LABELS ═══ */
+        .section-eyebrow {
+            font-family: 'Space Mono', monospace; font-size: 0.65rem;
+            letter-spacing: 0.3em; text-transform: uppercase; color: var(--cyan);
+            display: flex; align-items: center; gap: 12px;
+        }
+        .section-eyebrow::before, .section-eyebrow::after {
+            content:''; flex:1; height:1px;
+            background: linear-gradient(90deg, transparent, var(--cyan));
+        }
+        .section-eyebrow::after { background: linear-gradient(90deg, var(--cyan), transparent); }
+
+        /* ═══ DECORATIVE DIVIDER ═══ */
+        .divider {
+            display: flex; align-items: center; gap: 16px; justify-content: center;
+        }
+        .divider::before, .divider::after {
+            content:''; flex: 1; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border));
+        }
+
+        /* ═══ CHART DECORATIVE ═══ */
+        .chart-line { stroke-dasharray: 1000; stroke-dashoffset: 1000; animation: draw-line 3s ease forwards; }
+        @keyframes draw-line { to { stroke-dashoffset: 0; } }
+
+        /* ═══ HERO STATS BAR ═══ */
+        .stat-item {
+            font-family: 'Space Mono', monospace;
+            border-left: 1px solid var(--border);
+            padding: 0 24px;
+        }
+        .stat-item:first-child { border-left: none; padding-left: 0; }
+
+        /* ═══ ROADMAP ═══ */
+        .roadmap-card { cursor: pointer; position: relative; }
+        .roadmap-card .click-hint {
+            position:absolute; bottom:12px; right:16px; font-family:'Space Mono',monospace;
+            font-size:0.55rem; font-weight:700; letter-spacing:0.15em; text-transform:uppercase;
+            color:rgba(0,229,255,0.5); opacity:0; transition:opacity 0.3s; pointer-events:none;
+        }
+        .roadmap-card:hover .click-hint { opacity:1; }
+
+        /* ═══ ROADMAP MODAL ═══ */
+        #rm-modal {
+            display:none; position:fixed; inset:0; z-index:200;
+            align-items:center; justify-content:center; padding:1rem;
+        }
+        #rm-modal.open { display:flex; }
+        #rm-modal-backdrop {
+            position:absolute; inset:0; background:rgba(0,0,0,0.9);
+            backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+        }
+        #rm-modal-panel {
+            position:relative; z-index:10; width:100%; max-width:680px;
+            max-height:90vh; overflow-y:auto; border-radius:1.5rem;
+            background: rgba(4, 8, 18, 0.97);
+            border: 1px solid rgba(0,229,255,0.2);
+            box-shadow: 0 0 80px rgba(0,170,255,0.15), 0 40px 80px rgba(0,0,0,0.8);
+            opacity:0; transform:scale(0.92) translateY(16px);
+            transition: opacity 0.4s cubic-bezier(.16,1,.3,1), transform 0.4s cubic-bezier(.16,1,.3,1);
+        }
+        #rm-modal-panel.show { opacity:1; transform:scale(1) translateY(0); }
+        #rm-modal-stripe {
+            padding:1.5rem 1.75rem 1.25rem;
+            border-bottom:1px solid rgba(255,255,255,0.06);
+            display:flex; align-items:flex-start; gap:1rem;
+        }
+        #rm-step-badge {
+            width:2.8rem; height:2.8rem; border-radius:50%;
+            display:flex; align-items:center; justify-content:center;
+            font-family:'Orbitron',sans-serif; font-size:1rem; font-weight:900;
+            color:#fff; flex-shrink:0; border:2px solid; margin-top:2px;
+        }
+        #rm-date-label { font-family:'Space Mono',monospace; font-size:0.65rem; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; margin-bottom:4px; }
+        #rm-title { font-family:'Rajdhani',sans-serif; font-size:1.1rem; font-weight:700; color:#fff; text-transform:uppercase; letter-spacing:0.04em; line-height:1.25; }
+        #rm-type-label { font-family:'Space Mono',monospace; font-size:0.6rem; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:rgba(148,163,184,0.6); padding:0 1.75rem; margin:1.1rem 0 0.55rem; }
+        #rm-people { display:flex; flex-wrap:wrap; gap:0.85rem; padding:0 1.75rem 1.2rem; }
+        .rm-person { display:flex; flex-direction:column; align-items:center; gap:0.4rem; width:72px; }
+        .rm-person-img { width:64px; height:64px; border-radius:50%; object-fit:cover; object-position:top; background:#0a1020; border:2px solid rgba(0,229,255,0.15); transition:border-color 0.3s; }
+        .rm-person:hover .rm-person-img { border-color:rgba(0,229,255,0.6); }
+        .rm-person-name { font-family:'Rajdhani',sans-serif; font-size:0.65rem; font-weight:700; text-align:center; color:#e2e8f0; text-transform:uppercase; letter-spacing:0.05em; line-height:1.3; }
+        .rm-person-role { font-size:0.55rem; font-weight:700; text-align:center; color:var(--cyan); text-transform:uppercase; letter-spacing:0.04em; line-height:1.2; }
+        #rm-desc-wrap { margin:0 1.75rem 1.75rem; padding:1.1rem 1.3rem; border-left:3px solid; border-radius:0 0.75rem 0.75rem 0; }
+        #rm-desc { font-size:0.88rem; color:#94a3b8; line-height:1.8; }
+        #rm-close { position:absolute; top:1rem; right:1rem; width:2rem; height:2rem; border-radius:50%; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); color:#fff; display:flex; align-items:center; justify-content:center; transition:background 0.2s; font-size:0.9rem; font-weight:700; }
+        #rm-close:hover { background:rgba(255,45,85,0.4); }
+
+        /* ═══ PROJECT CARDS ═══ */
+        .project-card:hover img { transform:scale(1.1) rotate(2deg); }
+        .project-card img { transition:transform 0.5s cubic-bezier(.175,.885,.32,1.275); }
+
+        /* ═══ TEAM CARDS ═══ */
+        .team-card { transition:all 0.4s cubic-bezier(.16,1,.3,1); position:relative; }
+        .team-card:hover { transform:translateY(-12px) scale(1.03); z-index:10; }
+        .team-card img { transition:all 0.5s ease; border:2px solid rgba(255,255,255,0.06); border-radius:1rem; }
+        .team-card:hover img { border-color:var(--cyan); box-shadow:0 0 30px rgba(0,229,255,0.4), 0 0 80px rgba(0,229,255,0.1); }
+        .team-card .overlay {
+            position:absolute; bottom:0; left:0; right:0; height:40%;
+            background:linear-gradient(to top, rgba(0,229,255,0.08), transparent);
+            border-radius:0 0 1rem 1rem; opacity:0; transition:opacity 0.4s;
+        }
+        .team-card:hover .overlay { opacity:1; }
+
+        /* ═══ PROFILE MODAL ═══ */
+        #profile-modal { transition:opacity 0.3s ease; }
+        #profile-modal > div.max-w-4xl { transition:transform 0.4s cubic-bezier(.175,.885,.32,1.275); }
+
+        /* ═══ ROLE BADGE ═══ */
+        .role-badge {
+            display:inline-block; font-family:'Space Mono',monospace;
+            font-size:0.58rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase;
+            color:var(--cyan); margin-top:4px;
+        }
+
+        /* ═══ NUMBER COUNTER ═══ */
+        .counter-num {
+            font-family:'Orbitron',sans-serif; font-size:2.5rem; font-weight:900;
+            color:var(--gold); line-height:1;
+        }
+
+        /* ═══ ANIMATED LINE ═══ */
+        @keyframes line-grow { from{width:0} to{width:100%} }
+        .line-animated { animation: line-grow 1.5s ease forwards; }
+
+        /* ═══ NEON BUTTON ═══ */
+        .btn-neon {
+            font-family:'Rajdhani',sans-serif; font-weight:700; font-size:0.85rem;
+            letter-spacing:0.15em; text-transform:uppercase;
+            border:1px solid var(--cyan); color:var(--cyan);
+            padding:12px 28px; border-radius:4px; position:relative; overflow:hidden;
+            transition:all 0.4s; background:transparent;
+        }
+        .btn-neon::before {
+            content:''; position:absolute; inset:0;
+            background:var(--cyan); transform:scaleX(0); transform-origin:left;
+            transition:transform 0.4s cubic-bezier(.16,1,.3,1); z-index:-1;
+        }
+        .btn-neon:hover { color:#000; box-shadow:0 0 30px rgba(0,229,255,0.5); }
+        .btn-neon:hover::before { transform:scaleX(1); }
+
+        /* ═══ OFFICE IMG ═══ */
+        .office-glow { box-shadow: 0 0 0 1px rgba(0,229,255,0.2), 0 0 60px rgba(0,170,255,0.15), 0 40px 80px rgba(0,0,0,0.8); }
+
+        /* ═══ MOBILE MENU ═══ */
+        #mobile-menu { border-top:1px solid var(--border); }
+
+        /* ═══ TICKER TAPE ═══ */
+        .ticker-wrap { overflow:hidden; background:rgba(0,170,255,0.04); border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+        .ticker { display:flex; white-space:nowrap; animation: ticker 30s linear infinite; }
+        @keyframes ticker { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+        .ticker-item { font-family:'Space Mono',monospace; font-size:0.65rem; color:rgba(0,229,255,0.6); padding:8px 32px; letter-spacing:0.1em; }
+        .ticker-item.up { color:#22c55e; }
+        .ticker-item.down { color:var(--red); }
+
+        /* ═══ ROADMAP LINE ═══ */
+        .roadmap-spine {
+            position:absolute; left:50%; top:0; bottom:0; width:1px;
+            background:linear-gradient(to bottom, var(--blue), var(--cyan), #a855f7, var(--gold), rgba(148,163,184,0.3));
+            transform:translateX(-50%);
+        }
+        @media(max-width:767px){.roadmap-spine{left:20px;transform:none;}}
+
+        /* ═══ CORNER DECO ═══ */
+        .corner-deco { position:relative; }
+        .corner-deco::before, .corner-deco::after {
+            content:''; position:absolute; width:16px; height:16px;
+        }
+        .corner-deco::before {
+            top:0; left:0; border-top:2px solid var(--cyan); border-left:2px solid var(--cyan);
+        }
+        .corner-deco::after {
+            bottom:0; right:0; border-bottom:2px solid var(--gold); border-right:2px solid var(--gold);
+        }
+
+        /* ═══ PARTICLE BURST ═══ */
+        @keyframes particle-up { 0%{transform:translateY(0);opacity:1} 100%{transform:translateY(-80px);opacity:0} }
+
+        /* ═══ SECTION BG GRAPHIC ═══ */
+        .bg-hex {
+            position:absolute; opacity:0.025; pointer-events:none;
+            background:url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpolygon points='30,2 56,16 56,44 30,58 4,44 4,16' fill='none' stroke='%2300aaff' stroke-width='1'/%3E%3C/svg%3E") repeat;
+        }
+
+        /* ═══ SELECTION ═══ */
+        ::selection { background:rgba(0,170,255,0.3); color:#fff; }
+    </style>
+</head>
+
+<body>
+
+<!-- ═══ SCAN LINE ═══ -->
+<div class="scanline"></div>
+
+<!-- ═══ BACKGROUND LAYERS ═══ -->
+<canvas id="bg-canvas"></canvas>
+<div class="grid-bg"></div>
+
+<!-- ═══ BLOBS ═══ -->
+<div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+    <div class="blob blob-delay-1 absolute top-1/4 left-1/5 w-[350px] h-[350px] rounded-full bg-blue-700/10 blur-[80px] mix-blend-screen"></div>
+    <div class="blob blob-delay-2 absolute bottom-1/4 right-1/5 w-[280px] h-[280px] rounded-full bg-yellow-500/8 blur-[70px] mix-blend-screen"></div>
+    <div class="blob blob-delay-3 absolute top-2/3 left-1/2 w-[250px] h-[250px] rounded-full bg-purple-600/10 blur-[70px] mix-blend-screen"></div>
+    <div class="blob absolute top-10 right-1/3 w-[200px] h-[200px] rounded-full bg-cyan-500/8 blur-[60px] mix-blend-screen"></div>
+</div>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav id="navbar" class="fixed w-full z-50 py-6 px-6 md:px-12">
+    <div class="max-w-7xl mx-auto flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <div class="relative">
+                <img src="logoamba.png" alt="Logo" class="w-10 h-10 object-contain drop-shadow-[0_0_15px_rgba(0,170,255,0.7)]"
+                     onerror="this.outerHTML='<div class=\'w-10 h-10 border-2 border-cyan-400 rounded-full flex items-center justify-center\'><span class=\'font-orbitron text-xs text-cyan-400 font-bold\'>AC</span></div>'">
+            </div>
+            <span class="font-orbitron text-xl font-black tracking-widest text-white">AMBA<span class="text-gradient-blue">CORPS</span></span>
+        </div>
+
+        <div class="hidden md:flex items-center gap-8">
+            <a href="#about" class="nav-link">Tentang</a>
+            <a href="#benefits" class="nav-link">Benefit</a>
+            <a href="#advantages" class="nav-link">Kelebihan</a>
+            <a href="#roadmap" class="nav-link">Roadmap</a>
+            <a href="#project" class="nav-link" style="color:var(--cyan)">Projek</a>
+            <a href="#office" class="nav-link" style="color:var(--cyan)">Kantor</a>
+            <a href="#team" class="nav-link" style="color:var(--cyan)">Tim</a>
+        </div>
+
+        <button id="mobile-menu-btn" class="md:hidden text-white p-2">
+            <i data-lucide="menu" id="menu-icon" class="w-6 h-6"></i>
+        </button>
+    </div>
+
+    <div id="mobile-menu" class="hidden absolute top-full left-0 w-full glass flex flex-col items-center py-6 gap-5 md:hidden">
+        <a href="#about" class="mobile-link nav-link text-lg">Tentang</a>
+        <a href="#benefits" class="mobile-link nav-link text-lg">Benefit</a>
+        <a href="#advantages" class="mobile-link nav-link text-lg">Kelebihan</a>
+        <a href="#roadmap" class="mobile-link nav-link text-lg">Roadmap</a>
+        <a href="#project" class="mobile-link nav-link text-lg" style="color:var(--cyan)">Projek</a>
+        <a href="#office" class="mobile-link nav-link text-lg" style="color:var(--cyan)">Kantor</a>
+        <a href="#team" class="mobile-link nav-link text-lg" style="color:var(--cyan)">Tim Kami</a>
+    </div>
+</nav>
+
+<main class="relative z-10">
+
+<!-- ══════════════════════════════════════════════
+     HERO
+══════════════════════════════════════════════ -->
+<section class="min-h-screen flex flex-col justify-center items-center text-center px-6 pt-28 pb-16 relative overflow-hidden">
+
+    <!-- Decorative floating chart graphic -->
+    <svg class="float-anim absolute left-4 top-1/3 w-48 h-32 opacity-10 hidden lg:block" viewBox="0 0 200 100" fill="none">
+        <polyline points="0,80 30,60 60,70 90,30 130,50 160,10 200,20" stroke="url(#cg1)" stroke-width="2" stroke-linejoin="round"/>
+        <defs><linearGradient id="cg1" x1="0" y1="0" x2="200" y2="0"><stop offset="0%" stop-color="#00aaff"/><stop offset="100%" stop-color="#f5c842"/></linearGradient></defs>
+        <circle cx="90" cy="30" r="4" fill="#f5c842"/>
+        <circle cx="160" cy="10" r="4" fill="#00e5ff"/>
+    </svg>
+    <svg class="float-anim-r absolute right-4 top-1/4 w-48 h-32 opacity-10 hidden lg:block" viewBox="0 0 200 100" fill="none">
+        <polyline points="0,40 40,60 80,20 120,50 160,15 200,35" stroke="url(#cg2)" stroke-width="2" stroke-linejoin="round"/>
+        <defs><linearGradient id="cg2" x1="0" y1="0" x2="200" y2="0"><stop offset="0%" stop-color="#a855f7"/><stop offset="100%" stop-color="#00e5ff"/></linearGradient></defs>
+    </svg>
+
+    <!-- Horizontal accent lines -->
+    <div class="absolute left-0 w-1/5 h-px top-1/2 hidden md:block" style="background:linear-gradient(90deg,transparent,rgba(0,229,255,0.3))"></div>
+    <div class="absolute right-0 w-1/5 h-px top-1/2 hidden md:block" style="background:linear-gradient(90deg,rgba(0,229,255,0.3),transparent)"></div>
+
+    <!-- Top eyebrow -->
+    <div class="reveal-up delay-100 mb-8">
+        <p class="section-eyebrow" style="max-width:320px;margin:0 auto">THE FUND MANAGER STARTUP</p>
+    </div>
+
+    <!-- Logo -->
+    <div class="reveal-up delay-100 mb-8">
+        <div class="relative inline-block">
+            <div class="absolute inset-0 rounded-full blur-[40px] opacity-60" style="background:radial-gradient(circle,rgba(0,170,255,0.5),transparent 70%)"></div>
+            <img src="logoamba.png" alt="Amba Corps Logo"
+                 class="w-36 md:w-52 lg:w-60 relative drop-shadow-[0_0_40px_rgba(0,170,255,0.7)]"
+                 onerror="this.outerHTML='<div class=\'w-52 h-52 border-2 border-cyan-400 rounded-full flex items-center justify-center opacity-40\'><span class=\'font-orbitron text-4xl text-cyan-400\'>AC</span></div>'">
+        </div>
+    </div>
+
+    <!-- Main Title with Glitch -->
+    <h1 class="reveal-up delay-200 font-barlow font-black leading-none mb-4 uppercase select-none"
+        style="font-size:clamp(4rem,12vw,10rem);letter-spacing:-0.02em;">
+        <span class="glitch-wrap glow-text-blue" style="color:#fff" data-text="AMBA CORPS">AMBA CORPS</span>
+    </h1>
+
+    <!-- Animated divider line -->
+    <div class="reveal-up delay-300 w-full max-w-4xl overflow-hidden h-px mb-6">
+        <div class="h-px line-animated" style="background:linear-gradient(90deg,transparent,var(--cyan),var(--gold),transparent)"></div>
+    </div>
+
+    <!-- Subtitle typewriter -->
+    <h2 id="hero-sub" class="reveal-up delay-300 font-rajdhani font-700 tracking-[0.4em] uppercase mb-10 typewriter-cursor"
+        style="font-size:clamp(0.9rem,2.5vw,1.4rem);color:var(--cyan);font-weight:700;"></h2>
+
+    <!-- Motto box -->
+    <div class="reveal-up delay-400 corner-deco glass-gold px-8 py-5 rounded-lg inline-block mb-14"
+         style="box-shadow:0 0 30px rgba(245,200,66,0.12)">
+        <p class="font-mono2 text-xs uppercase tracking-widest mb-2" style="color:rgba(245,200,66,0.5)">// OUR MOTTO</p>
+        <p class="font-barlow font-black text-2xl md:text-4xl uppercase text-gradient-gold">"WE'LL SHOW YOU THE TOTALITY."</p>
+    </div>
+
+    <!-- Stats bar -->
+    <div class="reveal-up delay-500 flex flex-wrap justify-center gap-0 mt-4">
+        <div class="stat-item text-center py-2">
+            <div class="counter-num" data-target="5">0</div>
+            <p class="font-mono2 text-xs tracking-widest mt-1" style="color:rgba(148,163,184,0.5)">ANGGOTA ELITE</p>
+        </div>
+        <div class="stat-item text-center py-2">
+            <div class="counter-num" data-target="8">0</div>
+            <p class="font-mono2 text-xs tracking-widest mt-1" style="color:rgba(148,163,184,0.5)">MILESTONE</p>
+        </div>
+        <div class="stat-item text-center py-2">
+            <div class="counter-num" data-target="2030">0</div>
+            <p class="font-mono2 text-xs tracking-widest mt-1" style="color:rgba(148,163,184,0.5)">TARGET RESET</p>
+        </div>
+        <div class="stat-item text-center py-2">
+            <div class="font-orbitron font-black text-4xl" style="color:var(--gold); line-height:1">∞</div>
+            <p class="font-mono2 text-xs tracking-widest mt-1" style="color:rgba(148,163,184,0.5)">TOTALITAS</p>
+        </div>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2">
+        <div class="flex flex-col items-center gap-2 opacity-40">
+            <p class="font-mono2 text-xs tracking-widest" style="color:var(--cyan)">SCROLL</p>
+            <div class="w-px h-12 overflow-hidden" style="background:rgba(0,229,255,0.2)">
+                <div class="w-full h-full" style="background:var(--cyan);animation:scanline 2s linear infinite;transform:translateY(-100%)"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ TICKER TAPE ═══ -->
+<div class="ticker-wrap py-1 relative z-10">
+    <div class="ticker">
+        <span class="ticker-item">▲ THE GREAT RESET 2030</span>
+        <span class="ticker-item up">▲ FINANCIAL CRISIS ANALYSIS</span>
+        <span class="ticker-item">▲ AMBA CORPS</span>
+        <span class="ticker-item down">▼ GEOPOLITIK GLOBAL</span>
+        <span class="ticker-item up">▲ FUND MANAGER STARTUP</span>
+        <span class="ticker-item">▲ DATA ANALYS & VISUALISASI</span>
+        <span class="ticker-item down">▼ KRISIS 2028–2030</span>
+        <span class="ticker-item up">▲ PORTFOLIO ALLOCATION</span>
+        <span class="ticker-item">▲ WE'LL SHOW YOU THE TOTALITY</span>
+        <!-- duplicate for seamless loop -->
+        <span class="ticker-item">▲ THE GREAT RESET 2030</span>
+        <span class="ticker-item up">▲ FINANCIAL CRISIS ANALYSIS</span>
+        <span class="ticker-item">▲ AMBA CORPS</span>
+        <span class="ticker-item down">▼ GEOPOLITIK GLOBAL</span>
+        <span class="ticker-item up">▲ FUND MANAGER STARTUP</span>
+        <span class="ticker-item">▲ DATA ANALYS & VISUALISASI</span>
+        <span class="ticker-item down">▼ KRISIS 2028–2030</span>
+        <span class="ticker-item up">▲ PORTFOLIO ALLOCATION</span>
+        <span class="ticker-item">▲ WE'LL SHOW YOU THE TOTALITY</span>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     ABOUT & GOAL
+══════════════════════════════════════════════ -->
+<section id="about" class="py-32 relative overflow-hidden">
+    <div class="bg-hex inset-0 absolute"></div>
+    <!-- Decorative vertical line left -->
+    <div class="absolute left-0 top-0 bottom-0 w-px opacity-20" style="background:linear-gradient(to bottom,transparent,var(--blue),transparent)"></div>
+
+    <div class="max-w-7xl mx-auto px-6 md:px-12 relative">
+        <div class="reveal-up mb-16 text-center">
+            <p class="section-eyebrow mb-4">01 — ABOUT</p>
+            <h2 class="font-barlow font-black text-5xl md:text-7xl uppercase leading-none">
+                Apa itu <span class="text-gradient-blue">Amba Corps?</span>
+            </h2>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-12 items-stretch">
+            <!-- Left: About -->
+            <div class="reveal-left glass card-hover rounded-2xl p-10 md:p-12 relative corner-deco">
+                <div class="absolute top-6 right-6 w-2 h-2 rounded-full bg-cyan-400" style="box-shadow:0 0 10px var(--cyan)"></div>
+                <!-- Decorative chart -->
+                <svg class="absolute bottom-6 right-6 w-32 h-20 opacity-15" viewBox="0 0 130 80" fill="none">
+                    <polyline points="0,70 20,50 40,60 60,25 85,45 110,10 130,18" stroke="var(--cyan)" stroke-width="1.5" stroke-linejoin="round" fill="none"/>
+                    <polygon points="0,70 20,50 40,60 60,25 85,45 110,10 130,18 130,80 0,80" fill="url(#ag1)" opacity="0.3"/>
+                    <defs><linearGradient id="ag1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--cyan)" stop-opacity="0.3"/><stop offset="100%" stop-color="var(--cyan)" stop-opacity="0"/></linearGradient></defs>
+                </svg>
+
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-1 h-10 rounded-full" style="background:linear-gradient(to bottom,var(--cyan),var(--blue))"></div>
+                    <h3 class="font-rajdhani font-700 text-2xl text-white uppercase tracking-wide">Tentang Kami</h3>
+                </div>
+                <p class="text-lg leading-relaxed" style="color:rgba(212,223,240,0.85)">
+                    <strong class="text-white font-bold">AMBA CORPS</strong> adalah suatu startup atau tim yang merupakan
+                    <span class="font-bold" style="color:var(--gold)">Fund Manager financial market</span>.
+                    Lahir dari keberanian untuk menganalisis dan mempersiapkan masyarakat menghadapi badai finansial yang akan datang.
+                </p>
+            </div>
+
+            <!-- Right: Goal -->
+            <div class="reveal-right glass card-hover card-hover-gold rounded-2xl p-10 md:p-12 relative" style="border-top:3px solid var(--red)">
+                <div class="absolute -top-px left-8 right-8 h-px" style="background:linear-gradient(90deg,transparent,rgba(255,45,85,0.6),transparent)"></div>
+
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background:rgba(255,45,85,0.1);border:1px solid rgba(255,45,85,0.3)">
+                        <i data-lucide="target" class="w-5 h-5" style="color:var(--red)"></i>
+                    </div>
+                    <h3 class="font-rajdhani font-700 text-2xl text-white uppercase tracking-wide">Tujuan Kami</h3>
+                </div>
+
+                <p class="text-base leading-relaxed text-justify" style="color:rgba(212,223,240,0.8)">
+                    Tujuan Amba Corps adalah membuat projek <span class="glow-text-red font-black">THE GREAT RESET 2030</span> dari hasil analisis pada pasar finansial, dunia ekonomi, kondisi geopolitik, sejarah dan keadaan dunia saat ini.
+                    <br><br>
+                    <span class="glow-text-red font-black">THE GREAT RESET 2030</span> sendiri adalah reset dan hasil analisis yang sangat mendalam pada hal-hal besar yang akan terjadi terutama krisis pada tahun 2028-2030 menjelang,
+                    <strong style="color:#ff6b6b;font-weight:800">untuk membuat langkah persiapan finansial pada masyarakat awam.</strong>
+                </p>
+
+                <!-- Countdown badge -->
+                <div class="mt-6 inline-flex items-center gap-2 px-4 py-2 rounded-full" style="background:rgba(255,45,85,0.08);border:1px solid rgba(255,45,85,0.2)">
+                    <div class="w-2 h-2 rounded-full bg-red-500" style="animation:pulse-ring 1.5s infinite;position:relative;"></div>
+                    <span class="font-mono2 text-xs tracking-widest" style="color:rgba(255,100,100,0.8)">TARGET: 2028–2030</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     BENEFITS
+══════════════════════════════════════════════ -->
+<section id="benefits" class="py-32 relative overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-b from-blue-950/5 to-transparent"></div>
+    <div class="max-w-7xl mx-auto px-6 md:px-12 relative">
+
+        <div class="reveal-up text-center mb-20">
+            <p class="section-eyebrow mb-5">02 — WHAT YOU GET</p>
+            <h2 class="font-barlow font-black text-4xl md:text-6xl uppercase leading-tight">
+                Apa yang akan <span class="text-gradient-gold">anda dapat</span><br>dari projek ini?
+            </h2>
+            <div class="w-20 h-1 mx-auto mt-6 rounded-full" style="background:linear-gradient(90deg,var(--blue),var(--gold))"></div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8">
+            <!-- Benefit 1 -->
+            <div class="reveal-up delay-100 glass card-hover rounded-2xl p-10 flex flex-col items-center text-center group relative overflow-hidden">
+                <!-- BG glow -->
+                <div class="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-40 rounded-full blur-3xl opacity-0 group-hover:opacity-30 transition-opacity duration-700" style="background:var(--blue)"></div>
+                <!-- Number badge -->
+                <div class="relative mb-8">
+                    <div class="w-20 h-20 rounded-2xl flex items-center justify-center relative" style="background:linear-gradient(135deg,#0a1a3a,#0d2860);border:1px solid rgba(0,170,255,0.3);">
+                        <span class="font-orbitron text-3xl font-black text-white relative z-10">1</span>
+                        <div class="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity" style="box-shadow:0 0 30px rgba(0,170,255,0.5)"></div>
+                    </div>
+                    <div class="absolute -inset-2 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity" style="border:1px solid rgba(0,170,255,0.2)"></div>
+                </div>
+                <div class="w-12 h-px mb-6" style="background:var(--blue)"></div>
+                <h3 class="font-rajdhani font-700 text-xl uppercase tracking-wide" style="color:var(--cyan)">Pengetahuan tentang historis finansial.</h3>
+                <!-- Bottom deco line -->
+                <div class="absolute bottom-0 left-0 right-0 h-px opacity-0 group-hover:opacity-100 transition-opacity" style="background:linear-gradient(90deg,transparent,var(--blue),transparent)"></div>
+            </div>
+
+            <!-- Benefit 2 -->
+            <div class="reveal-up delay-200 glass card-hover rounded-2xl p-10 flex flex-col items-center text-center group relative overflow-hidden">
+                <div class="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-40 rounded-full blur-3xl opacity-0 group-hover:opacity-30 transition-opacity duration-700" style="background:var(--gold)"></div>
+                <div class="relative mb-8">
+                    <div class="w-20 h-20 rounded-2xl flex items-center justify-center" style="background:linear-gradient(135deg,#2a1800,#5a3400);border:1px solid rgba(245,200,66,0.3);">
+                        <span class="font-orbitron text-3xl font-black text-white">2</span>
+                    </div>
+                </div>
+                <div class="w-12 h-px mb-6" style="background:var(--gold)"></div>
+                <h3 class="font-rajdhani font-700 text-xl uppercase tracking-wide" style="color:var(--cyan)">Pengetahuan alokasi portofolio anda pada masa sebelum krisis, ketika krisis, dan pasca krisis.</h3>
+                <div class="absolute bottom-0 left-0 right-0 h-px opacity-0 group-hover:opacity-100 transition-opacity" style="background:linear-gradient(90deg,transparent,var(--gold),transparent)"></div>
+            </div>
+
+            <!-- Benefit 3 -->
+            <div class="reveal-up delay-300 glass card-hover rounded-2xl p-10 flex flex-col items-center text-center group relative overflow-hidden">
+                <div class="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-40 rounded-full blur-3xl opacity-0 group-hover:opacity-30 transition-opacity duration-700" style="background:#00e5ff"></div>
+                <div class="relative mb-8">
+                    <div class="w-20 h-20 rounded-2xl flex items-center justify-center" style="background:linear-gradient(135deg,#001a20,#003040);border:1px solid rgba(0,229,255,0.3);">
+                        <span class="font-orbitron text-3xl font-black text-white">3</span>
+                    </div>
+                </div>
+                <div class="w-12 h-px mb-6" style="background:var(--cyan)"></div>
+                <h3 class="font-rajdhani font-700 text-xl uppercase tracking-wide" style="color:var(--cyan)">Pengetahuan akan langkah persiapan dalam melawan krisis dan ancaman pada tahun 2028-2030.</h3>
+                <div class="absolute bottom-0 left-0 right-0 h-px opacity-0 group-hover:opacity-100 transition-opacity" style="background:linear-gradient(90deg,transparent,var(--cyan),transparent)"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     ADVANTAGES
+══════════════════════════════════════════════ -->
+<section id="advantages" class="py-32 relative overflow-hidden" style="background:linear-gradient(180deg,transparent,rgba(0,20,50,0.3),transparent)">
+    <div class="absolute left-0 right-0 top-0 h-px" style="background:linear-gradient(90deg,transparent,var(--border),transparent)"></div>
+    <div class="absolute left-0 right-0 bottom-0 h-px" style="background:linear-gradient(90deg,transparent,var(--border),transparent)"></div>
+
+    <!-- Decorative corner graphic -->
+    <svg class="absolute top-8 right-8 w-32 h-32 opacity-5 hidden md:block" viewBox="0 0 100 100" fill="none">
+        <circle cx="50" cy="50" r="48" stroke="var(--gold)" stroke-width="1"/>
+        <circle cx="50" cy="50" r="35" stroke="var(--gold)" stroke-width="0.5"/>
+        <line x1="50" y1="2" x2="50" y2="98" stroke="var(--gold)" stroke-width="0.5"/>
+        <line x1="2" y1="50" x2="98" y2="50" stroke="var(--gold)" stroke-width="0.5"/>
+        <circle cx="50" cy="50" r="3" fill="var(--gold)"/>
+    </svg>
+
+    <div class="max-w-7xl mx-auto px-6 md:px-12 relative">
+        <div class="reveal-up text-center mb-20">
+            <p class="section-eyebrow mb-5">03 — COMPETITIVE EDGE</p>
+            <h2 class="font-barlow font-black text-4xl md:text-6xl uppercase leading-tight">
+                Kelebihan Amba Corps<br>
+                <span class="font-barlow font-black text-2xl md:text-4xl" style="color:rgba(148,163,184,0.6)">Dibanding 3 Perusahaan Lainnya</span>
+            </h2>
+            <div class="w-24 h-1 mx-auto mt-6 rounded-full" style="background:var(--gold)"></div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-10">
+            <div class="reveal-left glass card-hover rounded-2xl p-10 relative overflow-hidden" style="border-left:3px solid var(--blue)">
+                <div class="absolute top-0 left-0 bottom-0 w-px" style="background:linear-gradient(to bottom,transparent,var(--blue),transparent)"></div>
+                <div class="flex items-center gap-4 mb-6">
+                    <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style="background:rgba(0,170,255,0.1);border:1px solid rgba(0,170,255,0.3)">
+                        <i data-lucide="zap" class="w-6 h-6" style="color:var(--blue)"></i>
+                    </div>
+                    <h3 class="font-rajdhani font-700 text-2xl md:text-3xl uppercase tracking-wide" style="color:var(--blue)">Totalitas dalam projek:</h3>
+                </div>
+                <p class="text-base leading-relaxed text-justify" style="color:rgba(212,223,240,0.8)">
+                    Kami sangat totalitas dalam pembuatan projek kami. Buktinya adalah kami membuat <strong class="text-white font-bold">website perusahaan kami sendiri</strong> untuk pengenalan perusahaan dan projek, yang tidak dimiliki tiga perusahaan lainnya. Kami juga mempunyai file Power point yang sangat berisi, mudah dipahami, terstruktur, dan sangat menarik. Begitu pula file Word kami yang berupa whitepaper perusahaan dan file Excell untuk data-data yang kami riset.
+                </p>
+            </div>
+
+            <div class="reveal-right glass card-hover rounded-2xl p-10 relative overflow-hidden" style="border-left:3px solid var(--blue)">
+                <div class="absolute top-0 left-0 bottom-0 w-px" style="background:linear-gradient(to bottom,transparent,var(--blue),transparent)"></div>
+                <div class="flex items-center gap-4 mb-6">
+                    <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style="background:rgba(0,170,255,0.1);border:1px solid rgba(0,170,255,0.3)">
+                        <i data-lucide="rocket" class="w-6 h-6" style="color:var(--blue)"></i>
+                    </div>
+                    <h3 class="font-rajdhani font-700 text-2xl md:text-3xl uppercase tracking-wide" style="color:var(--blue)">Cepat dalam proses:</h3>
+                </div>
+                <p class="text-base leading-relaxed text-justify" style="color:rgba(212,223,240,0.8)">
+                    Kami selangkah lebih maju dalam proses pembuatan projek ini dibanding tiga perusahaan lainnya. Setelah mendengar di kelas sebelah mengenai tugas projek, kami langsung mengeksekusinya <strong class="text-white font-bold">bahkan sebelum tugas projek ini diberikan</strong> (Kamis, 7 Mei 2026). Kami memiliki peta yang jelas untuk dieksekusi satu per satu. Sehingga, membuat kami dapat konsultasi lebih cepat dan presentasi projek lebih cepat pula.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     ROADMAP
+══════════════════════════════════════════════ -->
+<section id="roadmap" class="py-32 relative overflow-hidden">
+    <div class="absolute inset-0 bg-hex opacity-30"></div>
+    <!-- Glow top -->
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-96 h-px" style="background:linear-gradient(90deg,transparent,var(--cyan),transparent)"></div>
+
+    <div class="max-w-5xl mx-auto px-6 md:px-12 relative">
+        <div class="reveal-up text-center mb-20">
+            <p class="section-eyebrow mb-5">04 — TIMELINE</p>
+            <h2 class="font-barlow font-black text-5xl md:text-7xl uppercase glow-text-blue leading-none mb-4">OUR ROADMAP</h2>
+            <p class="font-rajdhani font-700 text-xl tracking-[0.3em] uppercase" style="color:var(--cyan)">Visi kami dalam 7 hari kedepan.</p>
+        </div>
+
+        <!-- Timeline container -->
+        <div class="relative">
+            <!-- Spine line -->
+            <div class="roadmap-spine"></div>
+
+            <div class="space-y-12">
+                <!-- ── Item 1 ── -->
+                <div class="reveal-left relative flex items-center justify-between md:justify-normal group">
+                    <div class="relative flex items-center justify-center w-12 h-12 rounded-full border-4 shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10 pulse-ring"
+                         style="background:var(--bg2);border-color:var(--blue);box-shadow:0 0 25px rgba(0,170,255,0.6);color:var(--blue)">
+                        <span class="font-orbitron font-black text-white text-sm">1</span>
+                    </div>
+                    <div class="roadmap-card w-[calc(100%-4rem)] md:w-[calc(50%-3rem)] glass card-hover rounded-2xl p-8 hover:border-blue-500/50 transition-all relative"
+                         onclick="rmOpen(1)" style="border-left:3px solid var(--blue)">
+                        <span class="font-mono2 text-xs uppercase tracking-widest mb-2 block" style="color:var(--blue)">Jum'at, 8 Mei 2026</span>
+                        <h3 class="font-rajdhani font-700 text-lg uppercase leading-snug text-white">Projek Website, Pencarian Data, dan Filter Data Selesai.</h3>
+                        <span class="click-hint">Klik untuk detail ↗</span>
+                    </div>
+                </div>
+
+                <!-- ── Item 2 ── -->
+                <div class="reveal-right relative flex items-center justify-between md:justify-normal md:flex-row-reverse group">
+                    <div class="relative flex items-center justify-center w-12 h-12 rounded-full border-4 shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10 pulse-ring"
+                         style="background:var(--bg2);border-color:var(--blue);box-shadow:0 0 25px rgba(0,170,255,0.6);color:var(--blue)">
+                        <span class="font-orbitron font-black text-white text-sm">2</span>
+                    </div>
+                    <div class="roadmap-card w-[calc(100%-4rem)] md:w-[calc(50%-3rem)] glass card-hover rounded-2xl p-8 transition-all relative"
+                         onclick="rmOpen(2)" style="border-left:3px solid var(--blue)">
+                        <span class="font-mono2 text-xs uppercase tracking-widest mb-2 block" style="color:var(--blue)">Sabtu, 9 Mei 2026</span>
+                        <h3 class="font-rajdhani font-700 text-lg uppercase leading-snug text-white">Data Cleaning Dimulai</h3>
+                        <span class="click-hint">Klik untuk detail ↗</span>
+                    </div>
+                </div>
+
+                <!-- ── Item 3 ── -->
+                <div class="reveal-left relative flex items-center justify-between md:justify-normal group">
+                    <div class="relative flex items-center justify-center w-12 h-12 rounded-full border-4 shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10 pulse-ring"
+                         style="background:var(--bg2);border-color:#00e5ff;box-shadow:0 0 25px rgba(0,229,255,0.6);color:#00e5ff">
+                        <span class="font-orbitron font-black text-white text-sm">3</span>
+                    </div>
+                    <div class="roadmap-card w-[calc(100%-4rem)] md:w-[calc(50%-3rem)] glass card-hover rounded-2xl p-8 transition-all relative"
+                         onclick="rmOpen(3)" style="border-left:3px solid #00e5ff">
+                        <span class="font-mono2 text-xs uppercase tracking-widest mb-2 block" style="color:#00e5ff">Ahad, 10 Mei 2026</span>
+                        <h3 class="font-rajdhani font-700 text-lg uppercase leading-snug text-white">Tabel Data Disusun, Dianalisis, dan Divisualisasikan</h3>
+                        <span class="click-hint">Klik untuk detail ↗</span>
+                    </div>
+                </div>
+
+                <!-- ── Item 4 ── -->
+                <div class="reveal-right relative flex items-center justify-between md:justify-normal md:flex-row-reverse group">
+                    <div class="relative flex items-center justify-center w-12 h-12 rounded-full border-4 shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10 pulse-ring"
+                         style="background:var(--bg2);border-color:#00e5ff;box-shadow:0 0 25px rgba(0,229,255,0.6);color:#00e5ff">
+                        <span class="font-orbitron font-black text-white text-sm">4</span>
+                    </div>
+                    <div class="roadmap-card w-[calc(100%-4rem)] md:w-[calc(50%-3rem)] glass card-hover rounded-2xl p-8 transition-all relative"
+                         onclick="rmOpen(4)" style="border-left:3px solid #00e5ff">
+                        <span class="font-mono2 text-xs uppercase tracking-widest mb-2 block" style="color:#00e5ff">Senin, 11 Mei 2026</span>
+                        <h3 class="font-rajdhani font-700 text-lg uppercase leading-snug text-white">Konsultasi Pertama Mengenai Pencarian Data</h3>
+                        <span class="click-hint">Klik untuk detail ↗</span>
+                    </div>
+                </div>
+
+                <!-- ── Item 5 ── -->
+                <div class="reveal-left relative flex items-center justify-between md:justify-normal group">
+                    <div class="relative flex items-center justify-center w-12 h-12 rounded-full border-4 shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10 pulse-ring"
+                         style="background:var(--bg2);border-color:var(--gold);box-shadow:0 0 25px rgba(245,200,66,0.6);color:var(--gold)">
+                        <span class="font-orbitron font-black text-white text-sm">5</span>
+                    </div>
+                    <div class="roadmap-card w-[calc(100%-4rem)] md:w-[calc(50%-3rem)] glass card-hover rounded-2xl p-8 transition-all relative"
+                         onclick="rmOpen(5)" style="border-left:3px solid var(--gold)">
+                        <span class="font-mono2 text-xs uppercase tracking-widest mb-2 block" style="color:var(--gold)">Selasa, 12 Mei 2026</span>
+                        <h3 class="font-rajdhani font-700 text-lg uppercase leading-snug text-white">Konsultasi Kedua Mengenai Cleaning Data</h3>
+                        <span class="click-hint">Klik untuk detail ↗</span>
+                    </div>
+                </div>
+
+                <!-- ── Item 6 ── -->
+                <div class="reveal-right relative flex items-center justify-between md:justify-normal md:flex-row-reverse group">
+                    <div class="relative flex items-center justify-center w-12 h-12 rounded-full border-4 shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10 pulse-ring"
+                         style="background:var(--bg2);border-color:var(--gold);box-shadow:0 0 25px rgba(245,200,66,0.6);color:var(--gold)">
+                        <span class="font-orbitron font-black text-white text-sm">6</span>
+                    </div>
+                    <div class="roadmap-card w-[calc(100%-4rem)] md:w-[calc(50%-3rem)] glass card-hover rounded-2xl p-8 transition-all relative"
+                         onclick="rmOpen(6)" style="border-left:3px solid var(--gold)">
+                        <span class="font-mono2 text-xs uppercase tracking-widest mb-2 block" style="color:var(--gold)">Rabu, 13 Mei 2026</span>
+                        <h3 class="font-rajdhani font-700 text-lg uppercase leading-snug text-white">Konsultasi Ketiga Mengenai Dokumentasi Data</h3>
+                        <span class="click-hint">Klik untuk detail ↗</span>
+                    </div>
+                </div>
+
+                <!-- ── Item 7 ── -->
+                <div class="reveal-left relative flex items-center justify-between md:justify-normal group">
+                    <div class="relative flex items-center justify-center w-12 h-12 rounded-full border-4 shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10 pulse-ring"
+                         style="background:var(--bg2);border-color:#a855f7;box-shadow:0 0 25px rgba(168,85,247,0.6);color:#a855f7">
+                        <span class="font-orbitron font-black text-white text-sm">7</span>
+                    </div>
+                    <div class="roadmap-card w-[calc(100%-4rem)] md:w-[calc(50%-3rem)] glass card-hover rounded-2xl p-8 transition-all relative"
+                         onclick="rmOpen(7)" style="border-left:3px solid #a855f7">
+                        <span class="font-mono2 text-xs uppercase tracking-widest mb-2 block" style="color:#a855f7">Kamis, 14 Mei 2026</span>
+                        <h3 class="font-rajdhani font-700 text-lg uppercase leading-snug text-white">Presentasi Hasil Projek Di Kelas</h3>
+                        <span class="click-hint">Klik untuk detail ↗</span>
+                    </div>
+                </div>
+
+                <!-- ── Item 8 ── -->
+                <div class="reveal-right relative flex items-center justify-between md:justify-normal md:flex-row-reverse group">
+                    <div class="relative flex items-center justify-center w-12 h-12 rounded-full border-4 shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10 pulse-ring"
+                         style="background:var(--bg2);border-color:rgba(148,163,184,0.4);box-shadow:0 0 15px rgba(148,163,184,0.2);color:rgba(148,163,184,0.6)">
+                        <span class="font-orbitron font-black text-white text-sm">8</span>
+                    </div>
+                    <div class="roadmap-card w-[calc(100%-4rem)] md:w-[calc(50%-3rem)] glass card-hover rounded-2xl p-8 transition-all relative"
+                         onclick="rmOpen(8)" style="border-left:3px solid rgba(148,163,184,0.3)">
+                        <span class="font-mono2 text-xs uppercase tracking-widest mb-2 block" style="color:rgba(148,163,184,0.6)">15 – 17 Mei 2026</span>
+                        <h3 class="font-rajdhani font-700 text-lg uppercase leading-snug text-white">Evaluasi dan Penyempurnaan</h3>
+                        <span class="click-hint">Klik untuk detail ↗</span>
+                    </div>
+                </div>
+
+            </div><!-- /space-y-12 -->
+        </div><!-- /relative -->
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     PROJECT
+══════════════════════════════════════════════ -->
+<section id="project" class="py-32 relative overflow-hidden" style="background:rgba(0,0,0,0.5)">
+    <div class="absolute inset-0" style="background:radial-gradient(ellipse at 50% 0%,rgba(0,229,255,0.04),transparent 70%)"></div>
+    <div class="absolute top-0 left-0 right-0 h-px" style="background:linear-gradient(90deg,transparent,rgba(0,229,255,0.3),transparent)"></div>
+    <div class="absolute bottom-0 left-0 right-0 h-px" style="background:linear-gradient(90deg,transparent,rgba(0,229,255,0.3),transparent)"></div>
+
+    <div class="max-w-7xl mx-auto px-6 md:px-12 text-center relative">
+        <div class="reveal-up mb-4">
+            <p class="section-eyebrow mb-6">05 — DELIVERABLES</p>
+            <h2 class="font-barlow font-black text-5xl md:text-7xl uppercase glow-text-blue leading-none">OUR PROJECT:</h2>
+        </div>
+        <div class="reveal-up delay-100 mb-16">
+            <h3 class="font-rajdhani font-700 text-2xl md:text-3xl tracking-[0.2em] uppercase mb-2" style="color:var(--cyan)">THE GREAT RESET 2030</h3>
+            <div class="w-32 h-1 mx-auto rounded-full" style="background:linear-gradient(90deg,var(--blue),var(--cyan))"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <!-- Word -->
+            <a href="whitepaperambacorps.html" target="_blank"
+               class="reveal-up delay-100 glass card-hover rounded-2xl p-8 project-card flex flex-col items-center justify-center group relative overflow-hidden"
+               style="border-top:2px solid rgba(59,130,246,0.4)">
+                <div class="absolute top-0 left-0 right-0 bottom-0 opacity-0 group-hover:opacity-100 transition-opacity" style="background:radial-gradient(circle at 50% 0%,rgba(59,130,246,0.08),transparent 60%)"></div>
+                <div class="h-32 flex items-center justify-center mb-6 relative">
+                    <div class="absolute inset-0 rounded-full blur-2xl opacity-0 group-hover:opacity-60 transition-opacity" style="background:rgba(59,130,246,0.4)"></div>
+                    <img src="word.png" alt="Word Logo" class="w-24 h-auto object-contain relative" style="filter:drop-shadow(0 0 15px rgba(59,130,246,0.6))"
+                         onerror="this.outerHTML='<i data-lucide=\'file-text\' class=\'w-20 h-20\'style=\'color:#3b82f6\'></i>'">
+                </div>
+                <h4 class="font-rajdhani font-700 text-base uppercase tracking-wider" style="color:var(--cyan)">PROJECT'S WHITE PAPER<br>(WORD)</h4>
+                <div class="mt-4 font-mono2 text-xs tracking-widest opacity-0 group-hover:opacity-60 transition-opacity" style="color:var(--blue)">OPEN →</div>
+            </a>
+
+            <!-- PPT -->
+            <a href="presentationambacorps.html" target="_blank"
+               class="reveal-up delay-200 glass card-hover rounded-2xl p-8 project-card flex flex-col items-center justify-center group relative overflow-hidden"
+               style="border-top:2px solid rgba(249,115,22,0.4)">
+                <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity" style="background:radial-gradient(circle at 50% 0%,rgba(249,115,22,0.08),transparent 60%)"></div>
+                <div class="h-32 flex items-center justify-center mb-6 relative">
+                    <div class="absolute inset-0 rounded-full blur-2xl opacity-0 group-hover:opacity-60 transition-opacity" style="background:rgba(249,115,22,0.4)"></div>
+                    <img src="ppt.png" alt="PowerPoint Logo" class="w-24 h-auto object-contain relative" style="filter:drop-shadow(0 0 15px rgba(249,115,22,0.6))"
+                         onerror="this.outerHTML='<i data-lucide=\'presentation\' class=\'w-20 h-20\'style=\'color:#f97316\'></i>'">
+                </div>
+                <h4 class="font-rajdhani font-700 text-base uppercase tracking-wider" style="color:var(--cyan)">PROJECT'S PRESENTATION<br>(POWER POINT)</h4>
+                <div class="mt-4 font-mono2 text-xs tracking-widest opacity-0 group-hover:opacity-60 transition-opacity" style="color:#f97316">OPEN →</div>
+            </a>
+
+            <!-- Excel -->
+            <a href="dataambacorps.html" target="_blank"
+               class="reveal-up delay-300 glass card-hover rounded-2xl p-8 project-card flex flex-col items-center justify-center group relative overflow-hidden"
+               style="border-top:2px solid rgba(34,197,94,0.4)">
+                <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity" style="background:radial-gradient(circle at 50% 0%,rgba(34,197,94,0.08),transparent 60%)"></div>
+                <div class="h-32 flex items-center justify-center mb-6 relative">
+                    <div class="absolute inset-0 rounded-full blur-2xl opacity-0 group-hover:opacity-60 transition-opacity" style="background:rgba(34,197,94,0.4)"></div>
+                    <img src="excell.png" alt="Excel Logo" class="w-24 h-auto object-contain relative" style="filter:drop-shadow(0 0 15px rgba(34,197,94,0.6))"
+                         onerror="this.outerHTML='<i data-lucide=\'table\' class=\'w-20 h-20\'style=\'color:#22c55e\'></i>'">
+                </div>
+                <h4 class="font-rajdhani font-700 text-base uppercase tracking-wider" style="color:var(--cyan)">PROJECT'S DATA<br>(EXCELL)</h4>
+                <div class="mt-4 font-mono2 text-xs tracking-widest opacity-0 group-hover:opacity-60 transition-opacity" style="color:#22c55e">OPEN →</div>
+            </a>
+
+            <!-- Web -->
+            <a href="visualitationdataambacorps.html" target="_blank"
+               class="reveal-up delay-400 glass card-hover rounded-2xl p-8 project-card flex flex-col items-center justify-center group relative overflow-hidden"
+               style="border-top:2px solid rgba(239,68,68,0.4)">
+                <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity" style="background:radial-gradient(circle at 50% 0%,rgba(239,68,68,0.08),transparent 60%)"></div>
+                <div class="h-32 flex items-center justify-center mb-6 relative">
+                    <div class="absolute inset-0 rounded-full blur-2xl opacity-0 group-hover:opacity-60 transition-opacity" style="background:rgba(239,68,68,0.4)"></div>
+                    <img src="html.png" alt="HTML5 Logo" class="w-24 h-auto object-contain relative" style="filter:drop-shadow(0 0 15px rgba(239,68,68,0.6))"
+                         onerror="this.outerHTML='<i data-lucide=\'code\' class=\'w-20 h-20\'style=\'color:#ef4444\'></i>'">
+                </div>
+                <h4 class="font-rajdhani font-700 text-base uppercase tracking-wider" style="color:var(--cyan)">PROJECT'S VISUALITATION<br>(WEB)</h4>
+                <div class="mt-4 font-mono2 text-xs tracking-widest opacity-0 group-hover:opacity-60 transition-opacity" style="color:#ef4444">OPEN →</div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     OFFICE
+══════════════════════════════════════════════ -->
+<section id="office" class="py-32 relative overflow-hidden">
+    <div class="max-w-6xl mx-auto px-6 md:px-12 text-center relative">
+        <div class="reveal-up mb-16">
+            <p class="section-eyebrow mb-5">06 — HEADQUARTERS</p>
+            <h2 class="font-barlow font-black text-5xl md:text-7xl uppercase glow-text-blue leading-none mb-6">KANTOR KAMI:</h2>
+            <p class="font-rajdhani font-700 text-xl md:text-2xl tracking-wide leading-relaxed" style="color:var(--cyan)">
+                Kantor kami ada di Kerajaan 11-MIPA-4,<br>Benua Selatan, Provinsi Bagian Kiri.
+            </p>
+        </div>
+
+        <div class="reveal-scale delay-200 mx-auto max-w-4xl relative">
+            <!-- Outer glow frame -->
+            <div class="absolute -inset-2 rounded-3xl blur opacity-50" style="background:linear-gradient(135deg,var(--blue),var(--cyan),var(--gold))"></div>
+            <!-- Inner frame -->
+            <div class="relative rounded-3xl overflow-hidden office-glow" style="border:1px solid rgba(0,229,255,0.2)">
+                <!-- HUD overlay top -->
+                <div class="absolute top-0 left-0 right-0 h-8 z-10 flex items-center px-4 gap-2" style="background:linear-gradient(to bottom,rgba(0,0,0,0.7),transparent)">
+                    <div class="w-2 h-2 rounded-full bg-red-500"></div>
+                    <div class="w-2 h-2 rounded-full bg-yellow-500"></div>
+                    <div class="w-2 h-2 rounded-full" style="background:var(--cyan)"></div>
+                    <span class="font-mono2 text-xs ml-2 opacity-50" style="color:var(--cyan)">AMBA.CORPS // HQ STREAM</span>
+                </div>
+                <!-- HUD bottom bar -->
+                <div class="absolute bottom-0 left-0 right-0 h-8 z-10 flex items-center justify-between px-4" style="background:linear-gradient(to top,rgba(0,0,0,0.7),transparent)">
+                    <span class="font-mono2 text-xs opacity-50" style="color:var(--cyan)">11-MIPA-4 // SECTOR A</span>
+                    <span class="font-mono2 text-xs opacity-50" style="color:var(--gold)">LIVE</span>
+                </div>
+                <img src="kantor.png" alt="Kantor Amba Corps"
+                     class="w-full h-auto object-cover transform transition-transform duration-700 hover:scale-105"
+                     onerror="this.outerHTML='<div class=\'w-full h-80 flex items-center justify-center\'style=\'background:rgba(6,12,26,0.8)\'><div class=\'text-center\'><i data-lucide=\'building-2\' class=\'w-16 h-16 mx-auto mb-4\'style=\'color:var(--blue)\'></i><p class=\'font-mono2 text-xs tracking-widest\'style=\'color:rgba(148,163,184,0.4)\'>kantor.png</p></div></div>'">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     TEAM
+══════════════════════════════════════════════ -->
+<section id="team" class="py-32 relative overflow-hidden" style="background:linear-gradient(to top,rgba(0,0,0,0.8),transparent)">
+    <div class="absolute top-0 left-0 right-0 h-px" style="background:linear-gradient(90deg,transparent,var(--border),transparent)"></div>
+
+    <!-- Decorative financial charts in background -->
+    <svg class="absolute left-0 bottom-0 w-full h-60 opacity-[0.03] pointer-events-none" viewBox="0 0 1200 200" preserveAspectRatio="none" fill="none">
+        <polyline points="0,180 100,140 200,160 300,80 400,120 500,40 600,90 700,30 800,70 900,20 1000,60 1100,15 1200,40" stroke="url(#tg)" stroke-width="2"/>
+        <polygon points="0,180 100,140 200,160 300,80 400,120 500,40 600,90 700,30 800,70 900,20 1000,60 1100,15 1200,40 1200,200 0,200" fill="url(#tgfill)"/>
+        <defs>
+            <linearGradient id="tg" x1="0" y1="0" x2="1200" y2="0"><stop offset="0%" stop-color="#00aaff"/><stop offset="100%" stop-color="#f5c842"/></linearGradient>
+            <linearGradient id="tgfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00aaff" stop-opacity="0.2"/><stop offset="100%" stop-color="#00aaff" stop-opacity="0"/></linearGradient>
+        </defs>
+    </svg>
+
+    <div class="max-w-7xl mx-auto px-6 md:px-12 text-center relative">
+        <div class="reveal-up mb-6">
+            <p class="section-eyebrow mb-5">07 — THE TEAM</p>
+            <h2 class="font-barlow font-black text-5xl md:text-7xl uppercase glow-text-blue leading-none mb-4">TENTANG KAMI</h2>
+            <p class="font-rajdhani font-600 text-lg tracking-[0.3em] uppercase" style="color:rgba(148,163,184,0.6)">The Minds Behind The Great Reset 2030</p>
+            <div class="w-20 h-1 mx-auto mt-6 rounded-full" style="background:var(--gold)"></div>
+        </div>
+
+        <div class="reveal-up delay-100 mb-12">
+            <p class="font-mono2 text-xs tracking-[0.3em] uppercase pb-4" style="color:rgba(148,163,184,0.4);border-bottom:1px solid rgba(255,255,255,0.05)">OUR ORGANIZATION STRUCTURE:</p>
+        </div>
+
+        <!-- 5 Members -->
+        <div class="flex flex-wrap justify-center gap-8 md:gap-10 lg:gap-12">
+
+            <!-- Khawarizmi -->
+            <div class="reveal-up delay-100 team-card group w-40 md:w-48 lg:w-52" onclick="openProfile('khawarizmi')">
+                <div class="relative rounded-2xl overflow-hidden mb-4" style="border:2px solid rgba(255,255,255,0.06)">
+                    <img src="algi.png" alt="Khawarizmi Al-Ghifari"
+                         class="w-full h-auto object-cover object-top bg-slate-800"
+                         onerror="this.outerHTML='<div class=\'w-full aspect-[3/4] flex items-center justify-center text-xs font-mono2\'style=\'background:#0a1020;color:rgba(148,163,184,0.3)\'>KHAWARIZMI</div>'">
+                    <div class="overlay"></div>
+                    <!-- Hover glow border overlay -->
+                    <div class="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity" style="border:2px solid var(--cyan);box-shadow:inset 0 0 30px rgba(0,229,255,0.1)"></div>
+                </div>
+                <h4 class="font-rajdhani font-700 text-sm md:text-base uppercase tracking-wider text-white">KHAWARIZMI<br>AL-GHIFARI</h4>
+                <span class="role-badge">Data Cleaner</span>
+            </div>
+
+            <!-- Laskar -->
+            <div class="reveal-up delay-200 team-card group w-40 md:w-48 lg:w-52" onclick="openProfile('laskar')">
+                <div class="relative rounded-2xl overflow-hidden mb-4" style="border:2px solid rgba(255,255,255,0.06)">
+                    <img src="laskar.png" alt="Laskar Maulana"
+                         class="w-full h-auto object-cover object-top bg-slate-800"
+                         onerror="this.outerHTML='<div class=\'w-full aspect-[3/4] flex items-center justify-center text-xs font-mono2\'style=\'background:#0a1020;color:rgba(148,163,184,0.3)\'>LASKAR</div>'">
+                    <div class="overlay"></div>
+                    <div class="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity" style="border:2px solid var(--cyan);box-shadow:inset 0 0 30px rgba(0,229,255,0.1)"></div>
+                </div>
+                <h4 class="font-rajdhani font-700 text-sm md:text-base uppercase tracking-wider text-white">LASKAR<br>MAULANA</h4>
+                <span class="role-badge">Data Analys & Visualisator</span>
+            </div>
+
+            <!-- Fatih — CENTER / MANAGER -->
+            <div class="reveal-up delay-300 team-card group w-40 md:w-52 lg:w-60 relative" onclick="openProfile('fatih')">
+                <!-- Crown badge -->
+                <div class="absolute -top-5 left-1/2 -translate-x-1/2 z-10 font-mono2 text-xs tracking-widest px-3 py-1 rounded-full" style="background:rgba(245,200,66,0.15);border:1px solid rgba(245,200,66,0.4);color:var(--gold)">MANAJER</div>
+                <div class="relative rounded-2xl overflow-hidden mb-4" style="border:2px solid rgba(245,200,66,0.3)">
+                    <img src="fatih.png" alt="Fatih Izzuddin"
+                         class="w-full h-auto object-cover object-top bg-slate-800"
+                         onerror="this.outerHTML='<div class=\'w-full aspect-[3/4] flex items-center justify-center text-xs font-mono2\'style=\'background:#0a1020;color:rgba(148,163,184,0.3)\'>FATIH</div>'">
+                    <div class="overlay"></div>
+                    <div class="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity" style="border:2px solid var(--gold);box-shadow:inset 0 0 30px rgba(245,200,66,0.1)"></div>
+                </div>
+                <h4 class="font-rajdhani font-700 text-sm md:text-base uppercase tracking-wider" style="color:var(--gold)">FATIH<br>IZZUDDIN</h4>
+                <span class="role-badge" style="color:var(--gold)">Manajer</span>
+            </div>
+
+            <!-- Irfan -->
+            <div class="reveal-up delay-400 team-card group w-40 md:w-48 lg:w-52" onclick="openProfile('irfan')">
+                <div class="relative rounded-2xl overflow-hidden mb-4" style="border:2px solid rgba(255,255,255,0.06)">
+                    <img src="irfan.png" alt="Muhammad Irfan"
+                         class="w-full h-auto object-cover object-top bg-slate-800"
+                         onerror="this.outerHTML='<div class=\'w-full aspect-[3/4] flex items-center justify-center text-xs font-mono2\'style=\'background:#0a1020;color:rgba(148,163,184,0.3)\'>IRFAN</div>'">
+                    <div class="overlay"></div>
+                    <div class="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity" style="border:2px solid var(--cyan);box-shadow:inset 0 0 30px rgba(0,229,255,0.1)"></div>
+                </div>
+                <h4 class="font-rajdhani font-700 text-sm md:text-base uppercase tracking-wider text-white">MUHAMMAD<br>IRFAN</h4>
+                <span class="role-badge">Data Research</span>
+            </div>
+
+            <!-- Radith -->
+            <div class="reveal-up delay-500 team-card group w-40 md:w-48 lg:w-52" onclick="openProfile('radith')">
+                <div class="relative rounded-2xl overflow-hidden mb-4" style="border:2px solid rgba(255,255,255,0.06)">
+                    <img src="radith.png" alt="Radith Attala"
+                         class="w-full h-auto object-cover object-top bg-slate-800"
+                         onerror="this.outerHTML='<div class=\'w-full aspect-[3/4] flex items-center justify-center text-xs font-mono2\'style=\'background:#0a1020;color:rgba(148,163,184,0.3)\'>RADITH</div>'">
+                    <div class="overlay"></div>
+                    <div class="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity" style="border:2px solid var(--cyan);box-shadow:inset 0 0 30px rgba(0,229,255,0.1)"></div>
+                </div>
+                <h4 class="font-rajdhani font-700 text-sm md:text-base uppercase tracking-wider text-white">RADITH<br>ATTALA</h4>
+                <span class="role-badge">Pembuat Laporan</span>
+            </div>
+        </div>
+
+        <p class="mt-10 font-mono2 text-xs tracking-widest" style="color:rgba(148,163,184,0.3)">// KLIK FOTO ANGGOTA UNTUK MELIHAT DETAIL PROFIL</p>
+    </div>
+</section>
+
+</main><!-- /main -->
+
+<!-- ══════════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════════ -->
+<footer class="relative z-10 pt-16 pb-8" style="background:#000;border-top:1px solid rgba(255,255,255,0.05)">
+    <!-- Top glow line -->
+    <div class="absolute top-0 left-1/4 right-1/4 h-px" style="background:linear-gradient(90deg,transparent,var(--blue),var(--cyan),var(--gold),transparent)"></div>
+
+    <div class="max-w-7xl mx-auto px-6 md:px-12 text-center">
+        <!-- Logo -->
+        <div class="relative inline-block mb-6">
+            <div class="absolute inset-0 blur-2xl opacity-40 rounded-full" style="background:var(--blue)"></div>
+            <img src="logoamba.png" alt="Amba Corps Logo" class="w-16 h-16 relative opacity-80"
+                 onerror="this.outerHTML='<div class=\'w-16 h-16 border-2 rounded-full flex items-center justify-center\'style=\'border-color:var(--blue)\'><span class=\'font-orbitron text-sm font-black\'style=\'color:var(--blue)\'>AC</span></div>'">
+        </div>
+
+        <h2 class="font-orbitron text-2xl font-black tracking-widest text-white uppercase mb-3">
+            AMBA<span class="text-gradient-blue">CORPS</span>
+        </h2>
+
+        <!-- Divider -->
+        <div class="w-48 h-px mx-auto mb-5" style="background:linear-gradient(90deg,transparent,rgba(0,229,255,0.4),transparent)"></div>
+
+        <p class="font-rajdhani text-base max-w-md mx-auto mb-3" style="color:rgba(148,163,184,0.5)">
+            "We'll show you the totality." Mengamankan masa depan finansial Anda di tengah gejolak The Great Reset 2030.
+        </p>
+
+        <!-- Decorative chart footer -->
+        <svg class="w-48 h-8 mx-auto mb-8 opacity-20" viewBox="0 0 200 30" fill="none">
+            <polyline points="0,25 25,18 50,22 75,8 100,16 125,4 150,12 175,2 200,8" stroke="url(#fg)" stroke-width="1.5"/>
+            <defs><linearGradient id="fg" x1="0" y1="0" x2="200" y2="0"><stop offset="0%" stop-color="var(--blue)"/><stop offset="100%" stop-color="var(--gold)"/></linearGradient></defs>
+        </svg>
+
+        <div class="pt-6" style="border-top:1px solid rgba(255,255,255,0.04)">
+            <p class="font-mono2 text-xs tracking-widest" style="color:rgba(148,163,184,0.25)">&copy; 2026 AMBA CORPS. ALL RIGHTS RESERVED. // THE GREAT RESET 2030</p>
+        </div>
+    </div>
+</footer>
+
+<!-- ══════════════════════════════════════════════
+     ROADMAP MODAL
+══════════════════════════════════════════════ -->
+<div id="rm-modal" aria-modal="true">
+    <div id="rm-modal-backdrop" onclick="rmClose()"></div>
+    <div id="rm-modal-panel">
+        <button id="rm-close" onclick="rmClose()" aria-label="Tutup">✕</button>
+        <div id="rm-modal-stripe">
+            <div id="rm-step-badge"></div>
+            <div style="flex:1;min-width:0;">
+                <p id="rm-date-label"></p>
+                <h3 id="rm-title"></h3>
+            </div>
+        </div>
+        <p id="rm-type-label"></p>
+        <div id="rm-people"></div>
+        <div id="rm-desc-wrap">
+            <p id="rm-desc"></p>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PROFILE MODAL
+══════════════════════════════════════════════ -->
+<div id="profile-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 sm:p-6 opacity-0">
+    <div class="absolute inset-0 cursor-pointer" style="background:rgba(0,0,0,0.9);backdrop-filter:blur(8px)" onclick="closeProfile()"></div>
+
+    <div class="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-3xl scale-95"
+         style="background:rgba(4,8,20,0.98);border:1px solid rgba(0,229,255,0.15);box-shadow:0 0 80px rgba(0,170,255,0.1),0 40px 80px rgba(0,0,0,0.9)">
+        <!-- Top accent line -->
+        <div class="absolute top-0 left-0 right-0 h-px" style="background:linear-gradient(90deg,transparent,var(--cyan),var(--gold),transparent)"></div>
+
+        <button onclick="closeProfile()" class="absolute top-4 right-4 z-10 p-2 rounded-full transition-colors" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#fff">
+            <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+
+        <div class="grid md:grid-cols-5 gap-0 rounded-[1.4rem] overflow-hidden">
+            <!-- Photo left -->
+            <div class="md:col-span-2 h-64 md:h-full relative" style="background:#060a18">
+                <img id="modal-img" src="" alt="Profile" class="w-full h-full object-cover object-top">
+                <!-- Gradient overlay -->
+                <div class="absolute inset-0" style="background:linear-gradient(to top,rgba(4,8,20,0.9) 0%,rgba(4,8,20,0.3) 40%,transparent 100%)"></div>
+                <div class="hidden md:block absolute inset-0" style="background:linear-gradient(to right,transparent 60%,rgba(4,8,20,0.95) 100%)"></div>
+                <!-- Grid lines decoration on photo -->
+                <div class="absolute inset-0 opacity-10" style="background-image:linear-gradient(rgba(0,229,255,0.3)1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,0.3)1px,transparent 1px);background-size:40px 40px"></div>
+            </div>
+
+            <!-- Content right -->
+            <div class="md:col-span-3 p-8 sm:p-10 flex flex-col justify-center">
+                <p class="font-mono2 text-xs tracking-widest mb-2" style="color:rgba(0,229,255,0.4)">// PROFILE</p>
+                <h3 id="modal-name" class="font-barlow font-black text-3xl md:text-4xl text-white uppercase tracking-wider mb-1">Nama</h3>
+                <p id="modal-role" class="font-rajdhani font-700 text-xl uppercase tracking-widest mb-6" style="color:var(--gold)">Role</p>
+
+                <!-- Track Record -->
+                <div class="mb-6">
+                    <p class="font-mono2 text-xs tracking-widest mb-3" style="color:rgba(148,163,184,0.4)">// TRACK RECORD:</p>
+                    <ul id="modal-track" class="space-y-2 list-none"></ul>
+                </div>
+
+                <div class="p-4 rounded-xl" style="border-left:3px solid var(--cyan);background:rgba(0,229,255,0.03)">
+                    <p id="modal-desc" class="text-base md:text-lg font-light leading-relaxed text-justify" style="color:rgba(212,223,240,0.8)">Deskripsi peran.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════ -->
+<script>
+// ── Init Lucide ──
+lucide.createIcons();
+
+// ══ CANVAS PARTICLES ══
+(function(){
+    const canvas=document.getElementById('bg-canvas');
+    const ctx=canvas.getContext('2d');
+    let W,H,particles=[];
+    function resize(){ W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight; }
+    resize(); window.addEventListener('resize',resize);
+    const N=35;
+    for(let i=0;i<N;i++) particles.push({
+        x:Math.random()*window.innerWidth, y:Math.random()*window.innerHeight,
+        vx:(Math.random()-.5)*0.25, vy:(Math.random()-.5)*0.25,
+        r:Math.random()*1.2+0.3,
+        hue:Math.random()>0.5?200:45
+    });
+    let lastT=0;
+    function draw(ts){
+        if(ts-lastT<33){requestAnimationFrame(draw);return;} lastT=ts;
+        ctx.clearRect(0,0,W,H);
+        for(let i=0;i<particles.length;i++){
+            const p=particles[i];
+            p.x+=p.vx; p.y+=p.vy;
+            if(p.x<0)p.x=W; if(p.x>W)p.x=0;
+            if(p.y<0)p.y=H; if(p.y>H)p.y=0;
+            ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+            ctx.fillStyle=`hsla(${p.hue},100%,70%,0.45)`; ctx.fill();
+            for(let j=i+1;j<particles.length;j++){
+                const q=particles[j];
+                const dx=p.x-q.x, dy=p.y-q.y;
+                const d=Math.sqrt(dx*dx+dy*dy);
+                if(d<110){
+                    ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y);
+                    ctx.strokeStyle=`hsla(${p.hue},100%,70%,${0.08*(1-d/110)})`;
+                    ctx.lineWidth=0.4; ctx.stroke();
+                }
+            }
+        }
+        requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+})();
+
+// ══ NAVBAR SCROLL ══
+const navbar=document.getElementById('navbar');
+window.addEventListener('scroll',()=>{
+    if(window.scrollY>50){ navbar.classList.add('scrolled'); navbar.style.paddingTop='0.75rem'; navbar.style.paddingBottom='0.75rem'; }
+    else { navbar.classList.remove('scrolled'); navbar.style.paddingTop='1.5rem'; navbar.style.paddingBottom='1.5rem'; }
+},{passive:true});
+
+// ══ MOBILE MENU ══
+const mobileMenuBtn=document.getElementById('mobile-menu-btn');
+const mobileMenu=document.getElementById('mobile-menu');
+const menuIcon=document.getElementById('menu-icon');
+let isMenuOpen=false;
+mobileMenuBtn.addEventListener('click',()=>{
+    isMenuOpen=!isMenuOpen;
+    if(isMenuOpen){ mobileMenu.classList.remove('hidden'); menuIcon.setAttribute('data-lucide','x'); }
+    else { mobileMenu.classList.add('hidden'); menuIcon.setAttribute('data-lucide','menu'); }
+    lucide.createIcons();
+});
+document.querySelectorAll('.mobile-link').forEach(l=>{
+    l.addEventListener('click',()=>{ isMenuOpen=false; mobileMenu.classList.add('hidden'); menuIcon.setAttribute('data-lucide','menu'); lucide.createIcons(); });
+});
+
+// ══ SCROLL REVEAL ══
+const observer=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('is-visible'); observer.unobserve(e.target); } });
+},{threshold:0.08,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal-up,.reveal-left,.reveal-right,.reveal-scale').forEach(el=>observer.observe(el));
+
+// ══ TYPEWRITER HERO ══
+const words=['The Fund Manager Startup','Data Analysis & Visualization','Financial Market Intelligence'];
+let wi=0,ci=0,typing=true,el=document.getElementById('hero-sub');
+function typewrite(){
+    if(typing){
+        el.textContent=words[wi].slice(0,ci+1); ci++;
+        if(ci>=words[wi].length){ typing=false; setTimeout(typewrite,1800); return; }
+    } else {
+        el.textContent=words[wi].slice(0,ci-1); ci--;
+        if(ci<=0){ typing=true; wi=(wi+1)%words.length; }
+    }
+    setTimeout(typewrite,typing?90:50);
+}
+typewrite();
+
+// ══ NUMBER COUNTERS ══
+function animCounter(el,target,duration=2000){
+    let start=null;
+    function step(ts){
+        if(!start)start=ts;
+        const p=Math.min((ts-start)/duration,1);
+        const ease=1-Math.pow(1-p,4);
+        el.textContent=Math.floor(ease*target).toLocaleString();
+        if(p<1)requestAnimationFrame(step);
+        else el.textContent=target.toLocaleString();
+    }
+    requestAnimationFrame(step);
+}
+const counterObs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+        if(e.isIntersecting){
+            animCounter(e.target,parseInt(e.target.dataset.target));
+            counterObs.unobserve(e.target);
+        }
+    });
+},{threshold:0.5});
+document.querySelectorAll('.counter-num[data-target]').forEach(el=>counterObs.observe(el));
+
+// ══ PROFILE MODAL DATA ══
+const profilesData={
+    fatih:{
+        name:'Fatih Izzuddin',role:'Manajer',
+        track:[
+            'Mantan Siswa Khos 7-R-01 di MTs Al-Zaytun',
+            'Mantan Siswa Khos 8-R-01 di MTs Al-Zaytun',
+            'Mantan Siswa Khos 9-R-01 di MTs Al-Zaytun',
+            'Menteri OPMAZ Dharma bakti 23 bagian kebahasaan',
+            'Ketua kelas 11-MIPA-4'
+        ],
+        desc:'Dikenal sebagai OM TIH, konon nama tersebut diambil dari aura beliau yang sangat mencerminkan sosok yang besar dan dewasa, sangat cocok untuk menjadi seorang manajer dalam agensi AMBA CORPS.',
+        img:'fatih.png'
+    },
+    khawarizmi:{
+        name:'Khawarizmi Al-Ghifari',role:'Data Cleaner',
+        track:[
+            'Mantan Siswa Khos 8-R-01 di MTs Al-Zaytun',
+            'Mantan Siswa Khos 9-R-01 di MTs Al-Zaytun',
+            'Mantan bagian kurikulum pada program Analisis Buku'
+        ],
+        desc:'Dengan pengetahuan dan pengalaman beliau semasa menjadi bagian kurikulum, beliau mendapat banyak pengetahuan excell dan word dan selalu membersihkan data-data dan juga dokumen yang dibutuhkan yang sangat berguna untuk menjadi data cleaner pada perusahaan.',
+        img:'algi.png'
+    },
+    laskar:{
+        name:'Laskar Maulana',role:'Data Analys & Data Visualisator',
+        track:[
+            'Mantan Siswa Khos 8-R-02 di MTs Al-Zaytun',
+            'Mantan Siswa Khos 9-R-02 di MTs Al-Zaytun',
+            'Murid akademi kripto dalam 6 bulan belakangan',
+            'Pengamat pasar finansial selama 1 tahun',
+            'Memiliki pengalaman coding: HTML, CSS, JS, Python, React',
+            'Memiliki pengalaman coding web 3 dan on chain wallet'
+        ],
+        desc:'Dengan pengalamannya sebagai analis market dan seorang retail pada market financial dan capital, menjadikannya sosok yang tepat dalam menjadi seorang data analis yang sangat berkaitan dengan projek ini. Dengan keahlian codingnya, dia dapat menvisualisasikan data dengan menarik dan simpel.',
+        img:'laskar.png'
+    },
+    irfan:{
+        name:'Muhammad Irfan',role:'Data Research',
+        track:[
+            'Mantan Siswa Khos 8-R-02 di MTs Al-Zaytun',
+            'Mantan Siswa Khos 9-R-02 di MTs Al-Zaytun',
+            'Top 20 ranking siswa angkatan Gentures pada tahun pembelajaran 2021/2022'
+        ],
+        desc:'Memiliki sifat ekstrovert dan intelektual yang lumayan. Dengan sifatnya tersebut, beliau dapat mengetahui keadaan sosial yang terjadi di masyarakat, yang sangat berguna bagi posisinya sebagai pencari data (Data research).',
+        img:'irfan.png'
+    },
+    radith:{
+        name:'Radith Attala',role:'Pembuat Laporan',
+        track:[
+            'Mantan Sekretaris Anbu',
+            'Sekretaris PKB OPMAZ'
+        ],
+        desc:'Dengan pengalamannya sebagai sekretaris, dia mampu membuat file-file menjadi lebih rapih, menarik, dan terstruktur. Yang sangat berguna bagi karirnya sebagai pembuat laporan.',
+        img:'radith.png'
+    }
+};
+
+const modal=document.getElementById('profile-modal');
+const modalContainer=modal.querySelector('.max-w-4xl');
+
+function openProfile(id){
+    const data=profilesData[id]; if(!data)return;
+    document.getElementById('modal-img').src=data.img;
+    document.getElementById('modal-name').textContent=data.name;
+    document.getElementById('modal-role').textContent=data.role;
+    document.getElementById('modal-desc').textContent=data.desc;
+    const trackEl=document.getElementById('modal-track');
+    trackEl.innerHTML='';
+    data.track.forEach(item=>{
+        const li=document.createElement('li');
+        li.innerHTML='<span style="color:var(--cyan);margin-right:8px;font-family:\'Space Mono\',monospace;font-size:0.6rem">▶</span>'+item;
+        li.className='text-sm flex items-start gap-1'; li.style.color='rgba(212,223,240,0.75)';
+        trackEl.appendChild(li);
+    });
+    modal.classList.remove('hidden'); modal.classList.add('flex');
+    void modal.offsetWidth;
+    modal.classList.remove('opacity-0');
+    modalContainer.classList.remove('scale-95'); modalContainer.classList.add('scale-100');
+    document.body.style.overflow='hidden';
+    lucide.createIcons();
+}
+
+function closeProfile(){
+    modal.classList.add('opacity-0');
+    modalContainer.classList.remove('scale-100'); modalContainer.classList.add('scale-95');
+    document.body.style.overflow='';
+    setTimeout(()=>{ modal.classList.add('hidden'); modal.classList.remove('flex'); },300);
+}
+
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!modal.classList.contains('hidden'))closeProfile(); });
+
+// ══ ROADMAP MODAL DATA ══
+const rmData={
+    1:{
+        date:"Jum'at, 8 Mei 2026",
+        title:"Pembuatan Projek Website, Pencarian Data, dan Filter Data",
+        type:"Dikerjakan oleh:",color:"#00aaff",
+        people:[
+            {img:"algi.png",  name:"Khawarizmi\nAl-Ghifari",role:"Data Cleaner"},
+            {img:"irfan.png", name:"Muhammad\nIrfan",       role:"Data Research"},
+            {img:"radith.png",name:"Radith\nAttala",        role:"Pembuat Laporan"},
+        ],
+        desc:"Projek data dimulai dengan pencarian data mentah pada web-web khusus oleh Muhammad Irfan, kemudian difilter oleh Khawarizmi Al-Ghifari, dan ditata oleh Radith Attala."
+    },
+    2:{
+        date:"Sabtu, 9 Mei 2026",title:"Data Cleaning Dimulai",
+        type:"Dikerjakan oleh:",color:"#00aaff",
+        people:[
+            {img:"algi.png",   name:"Khawarizmi\nAl-Ghifari",role:"Data Cleaner"},
+            {img:"laskar.png", name:"Laskar\nMaulana",        role:"Data Analys & Visualisator"},
+            {img:"radith.png", name:"Radith\nAttala",         role:"Pembuat Laporan"},
+        ],
+        desc:"Data difilter kembali oleh Khawarizmi Al-Ghifari dan dibantu oleh Laskar Maulana sebagai analis dan penentu variabel-variabel penting dalam data yang akan dianalisis. Kombo ini tidak dapat dipisahkan sebab data cleaner tidak mengetahui spesifiknya. Kemudian data akan ditata oleh Radith pada Excell, word, maupun PPT."
+    },
+    3:{
+        date:"Ahad, 10 Mei 2026",title:"Tabel Data Disusun, Dianalisis, dan Divisualisasikan",
+        type:"Dikerjakan oleh:",color:"#00e5ff",
+        people:[
+            {img:"laskar.png",name:"Laskar\nMaulana",role:"Data Analys & Visualisator"},
+            {img:"radith.png",name:"Radith\nAttala", role:"Pembuat Laporan"},
+        ],
+        desc:"Tabel disusun kembali dan disempurnakan setelah sudah tidak ada lagi yang difilter. Setelah itu divisualisasikan agar lebih mudah menemukan pola. Kemudian dianalisis kembali."
+    },
+    4:{
+        date:"Senin, 11 Mei 2026",title:"Konsultasi Pertama Mengenai Pencarian Data",
+        type:"Dihadiri oleh:",color:"#00e5ff",
+        people:[
+            {img:"algi.png",  name:"Khawarizmi\nAl-Ghifari",role:"Data Cleaner"},
+            {img:"laskar.png",name:"Laskar\nMaulana",        role:"Data Analys & Visualisator"},
+            {img:"fatih.png", name:"Fatih\nIzzuddin",        role:"Manajer"},
+            {img:"irfan.png", name:"Muhammad\nIrfan",        role:"Data Research"},
+            {img:"radith.png",name:"Radith\nAttala",         role:"Pembuat Laporan"},
+        ],
+        desc:"Konsultasi pertama diadakan di ruang TU, pada hari senin tanggal 11 bulan 5 tahun 2026 pada pukul 10:20 AM WIB, selama 20 menit. Membahas hal-hal umum mengenai projek AMBA CORPS pada investor. Investor akan merevisi dan berdiskusi hal-hal yang perlu diubah pada projek dan dipertimbangkan oleh manajer perusahaan. Pencarian data juga didiskusikan oleh Data Reasch perusahaan."
+    },
+    5:{
+        date:"Selasa, 12 Mei 2026",title:"Konsultasi Kedua Mengenai Cleaner Data",
+        type:"Dihadiri oleh:",color:"#f5c842",
+        people:[
+            {img:"algi.png", name:"Khawarizmi\nAl-Ghifari",role:"Data Cleaner"},
+            {img:"fatih.png",name:"Fatih\nIzzuddin",        role:"Manajer"},
+        ],
+        desc:"Konsultasi kedua diadakan di ruang TU, pada hari senin tanggal 12 bulan 5 tahun 2026 pada pukul 10:20 AM WIB, selama 20 menit. Membahas hal-hal berkaitan dengan variabel-variabel data yang telah dibersihkan dan difilter untuk dianalisa. Investor mungkin akan bertanya beberapa hal mengenai metode yang dipakai dan juga alasan-alasannya."
+    },
+    6:{
+        date:"Rabu, 13 Mei 2026",title:"Konsultasi Ketiga Mengenai Dokumentasi Data",
+        type:"Dihadiri oleh:",color:"#f5c842",
+        people:[
+            {img:"laskar.png",name:"Laskar\nMaulana",role:"Data Analys & Visualisator"},
+            {img:"radith.png",name:"Radith\nAttala", role:"Pembuat Laporan"},
+            {img:"fatih.png", name:"Fatih\nIzzuddin",role:"Manajer"},
+        ],
+        desc:"Konsultasi ketiga diadakan di ruang TU, pada hari senin tanggal 13 bulan 5 tahun 2026 pada pukul 10:20 AM WIB, selama 20 menit. Membahas hasil dokumentasi data berupa file excell, word, dan web yang telah disusun. Investor mungkin akan merevisi beberapa penyusunan, kata, dan juga tataan data."
+    },
+    7:{
+        date:"Kamis, 14 Mei 2026",title:"Presentasi Hasil Analisis Data",
+        type:"Dipresentasikan oleh:",color:"#a855f7",
+        people:[
+            {img:"laskar.png",name:"Laskar\nMaulana",role:"Data Analys & Visualisator"},
+        ],
+        desc:"Presentasi hasil analisa diadakan di kelas 11-MIPA-4 pada pukul 12:20 AM WIB, hari Khamis, tanggal 14 bulan 5 tahun 2026. Presenter yang dipilih ialah orang yang paling paham akan materi dan hasil analisa yang telah dianalisa, yang akan diserahkan kepada Laskar Maulana sebagai analys data dan visual data. Ini adalah puncak dari progres analisa untuk menarik simpati investor maupun perusahaan lainnya di kelas 11-MIPA-4."
+    },
+    8:{
+        date:"15 – 17 Mei 2026",title:"Evaluasi dan Penyempurnaan Projek",
+        type:"Dihadiri oleh:",color:"#94a3b8",
+        people:[
+            {img:"algi.png",  name:"Khawarizmi\nAl-Ghifari",role:"Data Cleaner"},
+            {img:"laskar.png",name:"Laskar\nMaulana",        role:"Data Analys & Visualisator"},
+            {img:"fatih.png", name:"Fatih\nIzzuddin",        role:"Manajer"},
+            {img:"irfan.png", name:"Muhammad\nIrfan",        role:"Data Research"},
+            {img:"radith.png",name:"Radith\nAttala",         role:"Pembuat Laporan"},
+        ],
+        desc:"Masih belum diketahui waktu tepatnya. Yang akan dibahas adalah penyempurnaan projek oleh investor dan mungkin pemberian nilai pada perusahaan."
+    }
+};
+
+const rmModal=document.getElementById('rm-modal');
+const rmPanel=document.getElementById('rm-modal-panel');
+
+function rmOpen(n){
+    const d=rmData[n]; if(!d)return;
+    const col=d.color;
+    const badge=document.getElementById('rm-step-badge');
+    badge.textContent=n; badge.style.borderColor=col; badge.style.background=col+'22'; badge.style.boxShadow=`0 0 16px ${col}55`;
+    document.getElementById('rm-date-label').textContent=d.date; document.getElementById('rm-date-label').style.color=col;
+    document.getElementById('rm-title').textContent=d.title;
+    document.getElementById('rm-type-label').textContent=d.type;
+    const wrap=document.getElementById('rm-people'); wrap.innerHTML='';
+    d.people.forEach(p=>{
+        const div=document.createElement('div'); div.className='rm-person';
+        div.innerHTML=`<img class="rm-person-img" src="${p.img}" onerror="this.style.background='#0a1020';this.src=''" alt="${p.name.replace('\n',' ')}">
+                       <p class="rm-person-name">${p.name.replace('\n','<br>')}</p>
+                       <p class="rm-person-role">${p.role}</p>`;
+        wrap.appendChild(div);
+    });
+    document.getElementById('rm-desc-wrap').style.borderColor=col+'88';
+    document.getElementById('rm-desc-wrap').style.background=col+'06';
+    document.getElementById('rm-desc').textContent=d.desc;
+    rmModal.classList.add('open');
+    document.body.style.overflow='hidden';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>rmPanel.classList.add('show')));
+}
+
+function rmClose(){
+    rmPanel.classList.remove('show');
+    document.body.style.overflow='';
+    setTimeout(()=>rmModal.classList.remove('open'),400);
+}
+
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&rmModal.classList.contains('open'))rmClose(); });
+</script>
+</body>
+</html>
