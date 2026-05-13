@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GREAT RESET 2030 — Data Intelligence Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #030610;
+    --sidebar: #050a16;
+    --card: #08111f;
+    --border: rgba(30,70,140,0.28);
+    --border2: rgba(20,50,110,0.18);
+    --text: #8da8c8;
+    --text-dim: #3d5a78;
+    --text-bright: #c8dff5;
+    --text-white: #e8f2ff;
+    --blue: #0ea5e9;
+    --gold: #f59e0b;
+    --red: #ef4444;
+    --green: #10b981;
+    --purple: #a855f7;
+    --cyan: #22d3ee;
+    --orange: #f97316;
+    --glow-blue: rgba(14,165,233,0.18);
+    --glow-gold: rgba(245,158,11,0.15);
+  }
+
+  html, body { height: 100%; overflow: hidden; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .top-header {
+    flex-shrink: 0;
+    background: var(--sidebar);
+    border-bottom: 1px solid var(--border);
+    padding: 9px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+  .top-header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(14,165,233,0.05), transparent 40%, rgba(245,158,11,0.04));
+    pointer-events: none;
+  }
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-icon {
+    width: 34px; height: 34px;
+    background: linear-gradient(135deg, #0ea5e9, #6366f1);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 14px; color: #fff;
+    box-shadow: 0 0 16px rgba(14,165,233,0.4);
+    flex-shrink: 0;
+  }
+  .brand-text h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 14px; letter-spacing: 0.06em;
+    color: var(--text-white);
+    line-height: 1;
+  }
+  .brand-text p {
+    font-size: 9px; color: var(--text-dim);
+    letter-spacing: 0.08em; text-transform: uppercase;
+    margin-top: 3px;
+  }
+  .header-meta {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .meta-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 20px;
+    font-size: 9px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: 1px solid;
+  }
+  .meta-badge.blue { color: var(--blue); border-color: rgba(14,165,233,0.3); background: rgba(14,165,233,0.08); }
+  .meta-badge.gold { color: var(--gold); border-color: rgba(245,158,11,0.3); background: rgba(245,158,11,0.08); }
+  .meta-badge.red { color: var(--red); border-color: rgba(239,68,68,0.3); background: rgba(239,68,68,0.08); }
+  .pulse-dot { width: 6px; height: 6px; border-radius: 50%; animation: pulse 2s infinite; }
+  .pulse-dot.green { background: #10b981; box-shadow: 0 0 6px #10b981; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(0.8)} }
+
+  /* ── LAYOUT ── */
+  .layout {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 300px;
+    flex-shrink: 0;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .sidebar-controls {
+    padding: 12px 10px 8px;
+    border-bottom: 1px solid var(--border2);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 7px 10px; border-radius: 8px; border: 1px solid;
+    cursor: pointer;
+  }
+  .toggle-row.blue-t { border-color: rgba(14,165,233,0.2); background: rgba(14,165,233,0.06); }
+  .toggle-row.red-t { border-color: rgba(239,68,68,0.2); background: rgba(239,68,68,0.06); }
+  .toggle-row label { cursor: pointer; }
+  .toggle-label { font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+  .toggle-sub { font-size: 8px; color: var(--text-dim); margin-top: 1px; }
+  .toggle-row.blue-t .toggle-label { color: var(--blue); }
+  .toggle-row.red-t .toggle-label { color: var(--red); }
+
+  /* CSS Toggle Switch */
+  .switch { position: relative; width: 34px; height: 18px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; inset: 0;
+    background: #1e3a5f; border-radius: 9px; cursor: pointer;
+    transition: .25s;
+  }
+  .slider::before {
+    content: ''; position: absolute;
+    width: 12px; height: 12px; left: 3px; top: 3px;
+    background: #fff; border-radius: 50%; transition: .25s;
+  }
+  input:checked + .slider { background: var(--blue); }
+  input.red-sw:checked + .slider { background: var(--red); }
+  input:checked + .slider::before { transform: translateX(16px); }
+
+  /* ── PRESETS ── */
+  .preset-section {
+    padding: 0 10px 8px;
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--border2);
+  }
+  .preset-title { font-size: 8px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-dim); padding: 8px 0 5px; }
+  .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .preset-btn {
+    padding: 6px 7px; border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent;
+    font-size: 9px; font-weight: 600;
+    color: var(--text); cursor: pointer;
+    transition: all .18s;
+    text-align: left;
+    line-height: 1.3;
+  }
+  .preset-btn:hover { border-color: var(--blue); color: var(--blue); background: rgba(14,165,233,0.08); }
+  .preset-btn.active { border-color: var(--blue); color: var(--blue); background: rgba(14,165,233,0.12); }
+  .btn-reset {
+    width: 100%; margin-top: 4px; padding: 6px;
+    border-radius: 6px; border: 1px solid rgba(239,68,68,0.25);
+    background: transparent; font-size: 9px; font-weight: 600;
+    color: rgba(239,68,68,0.7); cursor: pointer; transition: all .18s;
+  }
+  .btn-reset:hover { background: rgba(239,68,68,0.08); color: var(--red); }
+
+  /* ── VARIABLE LIST ── */
+  .var-list {
+    flex: 1; overflow-y: auto; padding: 4px 10px 16px;
+  }
+  .var-list::-webkit-scrollbar { width: 3px; }
+  .var-list::-webkit-scrollbar-track { background: transparent; }
+  .var-list::-webkit-scrollbar-thumb { background: #1e3a60; border-radius: 3px; }
+
+  .var-group { margin-bottom: 14px; }
+  .group-header {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 8px; font-weight: 700; letter-spacing: 0.16em;
+    text-transform: uppercase; padding: 6px 0 4px;
+    border-bottom: 1px solid var(--border2);
+    margin-bottom: 3px;
+  }
+  .group-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+  .var-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 4px 6px; border-radius: 6px; cursor: pointer;
+    transition: background .15s;
+    user-select: none;
+  }
+  .var-item:hover { background: rgba(255,255,255,0.04); }
+  .var-item input[type=checkbox] {
+    width: 11px; height: 11px; flex-shrink: 0;
+    accent-color: var(--blue);
+    cursor: pointer;
+  }
+  .var-color-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .var-name {
+    font-size: 10px; color: var(--text); flex: 1;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    transition: color .15s;
+  }
+  .var-item:hover .var-name, .var-item input:checked ~ .var-name { color: var(--text-bright); }
+  .var-badge {
+    font-size: 7px; font-weight: 700; letter-spacing: 0.06em;
+    padding: 1px 5px; border-radius: 3px; flex-shrink: 0;
+  }
+  .var-badge.xlsx { background: rgba(16,185,129,0.15); color: #10b981; }
+  .var-badge.html { background: rgba(14,165,233,0.1); color: #5ba3d0; }
+
+  /* ── MAIN ── */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg);
+  }
+  .chart-header {
+    flex-shrink: 0;
+    padding: 10px 18px 8px;
+    border-bottom: 1px solid var(--border2);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  }
+  .chart-title-block h2 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 16px;
+    color: var(--text-white); line-height: 1;
+  }
+  .chart-subtitle { font-size: 10px; color: var(--text-dim); margin-top: 3px; }
+  .stats-row {
+    display: flex; gap: 6px; flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .stat-card {
+    padding: 6px 10px; border-radius: 8px; border: 1px solid;
+    min-width: 110px;
+    transition: transform .15s;
+    cursor: default;
+  }
+  .stat-card:hover { transform: translateY(-1px); }
+  .stat-key { font-size: 7.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+  .stat-val { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 600; color: var(--text-white); margin-top: 1px; }
+  .stat-delta { font-size: 8px; margin-top: 1px; }
+
+  /* ── CHART AREA ── */
+  .chart-wrap {
+    flex: 1; padding: 10px 16px; min-height: 0; position: relative;
+  }
+  .chart-box {
+    width: 100%; height: 100%;
+    background: rgba(5,12,28,0.7);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    position: relative;
+    box-shadow: 0 0 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.03);
+  }
+  .chart-canvas-wrap { position: relative; width: 100%; height: 100%; }
+  #mainChart { width: 100% !important; height: 100% !important; }
+  #annotations { position: absolute; inset: 0; pointer-events: none; border-radius: 10px; overflow: hidden; }
+
+  /* ── FOOTER SOURCES ── */
+  .footer-sources {
+    flex-shrink: 0;
+    padding: 5px 16px 6px;
+    border-top: 1px solid var(--border2);
+    display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+  }
+  .src-tag {
+    font-size: 7.5px; font-weight: 600; letter-spacing: 0.08em;
+    padding: 2px 8px; border-radius: 4px; border: 1px solid var(--border2);
+    color: var(--text-dim); text-transform: uppercase;
+  }
+  .src-tag.warn { color: rgba(245,158,11,0.7); border-color: rgba(245,158,11,0.2); background: rgba(245,158,11,0.05); }
+
+  /* ── RESPONSIVE ── */
+  @media(max-width: 860px) {
+    body { overflow: auto; }
+    html, body { height: auto; }
+    .layout { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; max-height: 60vh; }
+    .main { height: auto; min-height: 500px; }
+    .chart-wrap { height: 400px; }
+  }
+
+  /* ── GLOW EFFECT ON CANVAS ── */
+  .chart-box::before {
+    content: ''; position: absolute;
+    top: -1px; left: 10%; right: 10%; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(14,165,233,0.5), transparent);
+  }
+
+  /* Year range slider */
+  .year-range-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border2);
+    flex-shrink: 0;
+  }
+  .year-range-row label { font-size: 8px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); white-space: nowrap; }
+  .year-display { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--blue); font-weight: 600; white-space: nowrap; }
+  input[type=range] {
+    flex: 1; height: 3px; accent-color: var(--blue);
+    cursor: pointer; background: transparent;
+  }
+  .year-range-controls { display: flex; align-items: center; gap: 6px; flex: 1; }
+
+  /* Empty state */
+  .empty-state {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 8px; pointer-events: none;
+  }
+  .empty-icon { font-size: 32px; opacity: 0.3; }
+  .empty-text { font-size: 11px; color: var(--text-dim); text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- ══ TOP HEADER ══ -->
+<header class="top-header">
+  <div class="header-brand">
+    <div class="brand-icon">GR</div>
+    <div class="brand-text">
+      <h1>GREAT RESET 2030 — DATA INTELLIGENCE</h1>
+      <p>AMBA-CORPS · XII-MIPA-4 · MA Ma'had Al-Zaytun, Indramayu · Semester Genap 2026</p>
+    </div>
+  </div>
+  <div class="header-meta">
+    <span class="meta-badge blue">🇺🇸 US Macro 2010–2025</span>
+    <span class="meta-badge gold">🤖 AI & Geopolitik 2010–2025</span>
+    <span class="meta-badge blue">🇮🇩 Indonesia & Sulbar 1990–2025</span>
+    <span class="meta-badge red"><span class="pulse-dot green"></span>110+ Variabel</span>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar">
+
+    <!-- Controls -->
+    <div class="sidebar-controls">
+      <label class="toggle-row blue-t">
+        <div>
+          <div class="toggle-label">Normalisasi (%)</div>
+          <div class="toggle-sub">Wajib ON untuk bandingkan beda satuan</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="normalizeToggle" checked><span class="slider"></span></label>
+      </label>
+      <label class="toggle-row red-t">
+        <div>
+          <div class="toggle-label" style="color:var(--red)">Tandai Krisis</div>
+          <div class="toggle-sub">1998 Krismon · 2008 GFC · 2020 COVID</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="markersToggle" class="red-sw" checked><span class="slider"></span></label>
+      </label>
+    </div>
+
+    <!-- Year Range -->
+    <div class="year-range-row">
+      <label>Rentang</label>
+      <div class="year-range-controls">
+        <input type="range" id="yearStart" min="0" max="40" value="0">
+        <input type="range" id="yearEnd" min="0" max="40" value="40">
+      </div>
+      <div class="year-display" id="yearDisplay">1990 – 2030</div>
+    </div>
+
+    <!-- Presets -->
+    <div class="preset-section">
+      <div class="preset-title">⚡ Preset Analisis</div>
+      <div class="preset-grid" id="presetGrid">
+        <button class="preset-btn" onclick="applyPreset('greatreset')">🔄 Siklus Great Reset</button>
+        <button class="preset-btn" onclick="applyPreset('idn_global')">🌏 Indonesia vs Dunia</button>
+        <button class="preset-btn" onclick="applyPreset('ai')">🤖 Revolusi AI</button>
+        <button class="preset-btn" onclick="applyPreset('geopolitik')">⚔️ Geopolitik & Emas</button>
+        <button class="preset-btn" onclick="applyPreset('pangan')">🛒 Harga Pangan IDN</button>
+        <button class="preset-btn" onclick="applyPreset('aset')">🏠 Properti & Aset</button>
+        <button class="preset-btn" onclick="applyPreset('prediksi')">🔮 Proyeksi 2030</button>
+      </div>
+      <button class="btn-reset" onclick="resetAll()">✕ Hapus Semua Pilihan</button>
+    </div>
+
+    <!-- Variable list -->
+    <div class="var-list" id="varList"></div>
+  </aside>
+
+  <!-- ══ MAIN AREA ══ -->
+  <main class="main">
+    <div class="chart-header">
+      <div class="chart-title-block">
+        <h2>Trend Correlation Engine</h2>
+        <div class="chart-subtitle" id="chartSub">Pilih variabel di kiri untuk memulai analisis komparatif.</div>
+      </div>
+      <div class="stats-row" id="statsRow"></div>
+    </div>
+
+    <div class="chart-wrap">
+      <div class="chart-box">
+        <div class="chart-canvas-wrap">
+          <canvas id="mainChart"></canvas>
+          <div id="annotations"></div>
+          <div class="empty-state" id="emptyState">
+            <div class="empty-icon">📊</div>
+            <div class="empty-text">Pilih variabel dari sidebar kiri<br>untuk menampilkan data</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-sources">
+      <span class="src-tag">FRED · BLS · US Treasury</span>
+      <span class="src-tag">IMF · World Bank</span>
+      <span class="src-tag">BI · BPS · Kemenkeu</span>
+      <span class="src-tag">Bapanas Panel Harga</span>
+      <span class="src-tag">SIPRI Military Data</span>
+      <span class="src-tag">Stanford AI Index</span>
+      <span class="src-tag warn">★ 2025 = estimasi/proyeksi</span>
+      <span class="src-tag warn">★ Excel: AMBA-CORPS 2026</span>
+      <span class="src-tag warn">★ 2026–2030 = Proyeksi WEF/Goldman Sachs</span>
+    </div>
+  </main>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+//  ALL DATA — Combined from Excel (AMBA-CORPS) + HTML (Elsa)
+// ══════════════════════════════════════════════════════════
+const YEARS = ['1990','1991','1992','1993','1994','1995','1996','1997','1998',
+               '1999','2000','2001','2002','2003','2004','2005','2006','2007',
+               '2008','2009','2010','2011','2012','2013','2014','2015','2016',
+               '2017','2018','2019','2020','2021','2022','2023','2024','2025','2026','2027','2028','2029','2030'];
+
+// Null padding for Excel data (only available 2010-2025)
+const N20 = Array(20).fill(null); // pads 1990-2009
+const N5  = Array(5).fill(null);  // pads 2026-2030
+
+const RAW = {
+  // ── GROUP: idn_makro ── (HTML Elsa, 1990-2025)
+  'M2 Supply Indonesia (T IDR)':  [78,93,112,135,165,205,260,355,600,648,747,844,884,955,1034,1203,1382,1649,1895,2142,2469,2878,3308,3731,4174,4549,5004,5420,5760,6201,6900,7900,8400,8900,9500,10200,null,null,null,null,null],
+  'Suku Bunga Indonesia (%)':     [17,18.5,16,13,12,13.7,12.8,25,38,12.5,14.5,17.5,13,8.3,7.4,12.75,9.75,8,9.25,6.5,6.5,6,5.75,7.5,7.75,7.5,4.75,4.25,6,5,3.75,3.5,5.5,6,5.75,4.75,null,null,null,null,null],
+  'Inflasi Indonesia (%)':        [7.8,9.4,7.5,9.7,8.5,8.6,6.5,11.1,58.5,20.5,3.7,12.6,10,5.1,6.4,17.1,6.6,6.6,11.1,2.8,7,3.8,4.3,8.4,8.4,3.4,3,3.6,3.1,2.7,1.7,1.6,4.2,3.7,2.6,2.9,null,null,null,null,null],
+  'GDP Indonesia (T IDR)':        [196,228,259,330,382,455,533,628,956,1100,1390,1646,1822,2014,2296,2774,3340,3951,4949,5606,6865,7832,8616,9525,10566,11526,12407,13589,14838,15833,15434,16976,19588,20892,22150,23500,null,null,null,null,null],
+  'GDP Sulbar (M IDR)':           [5000,5600,6300,7000,7800,8700,9700,10800,8900,12000,15000,17100,18200,19500,21000,22500,23500,24200,24500,24800,25000,27000,29000,31000,33000,34500,35500,36500,37000,38000,37500,38500,40200,41500,43000,45080,null,null,null,null,null],
+  'Kurs USD/IDR':                 [1901,1992,2062,2110,2200,2309,2383,2909,10000,7855,8422,10261,9311,8577,8939,9705,9166,9141,9700,10390,9090,8770,9387,10461,11865,13389,13308,13381,14237,14148,14582,14269,14876,15237,16200,16500,null,null,null,null,null],
+  'Kurs JPY/IDR':                 [13,14,16,17,19,25,22,38,77,75,78,86,74,71,79,89,77,81,104,111,103,112,121,124,116,114,122,119,131,131,137,128,113,108,110,110,null,null,null,null,null],
+  'Suku Bunga Jepang (%)':        [6,5.5,3.25,1.75,1.75,0.5,0.5,0.5,0.25,0,0.25,0,0,0,0,0,0.25,0.5,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,-0.1,-0.1,-0.1,-0.1,-0.1,-0.001,0,0,0.25,0.75,null,null,null,null,null],
+
+  // ── GROUP: us_makro ── (HTML 1990-2025 for M2/Rate/Inflasi; Excel 2010-2025 for rest)
+  'M2 Supply USA (T USD)':        [3.3,3.4,3.4,3.5,3.5,3.6,3.8,4,4.4,4.6,4.9,5.4,5.8,6.1,6.4,6.7,7.1,7.5,7.9,8.5,8.8,9.6,10.5,11,11.7,12.4,13.2,13.9,14.4,15.3,19.1,21.17,21.7,20.86,21.5,22.41,null,null,null,null,null],
+  'Suku Bunga USA (%)':           [8.1,5.7,3.5,3,5.5,5.5,5.25,5.25,5,5.5,6.5,1.75,1.25,1,2.25,4.25,5.25,4.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.5,0.75,1.5,2.5,1.75,0.25,0.25,4.5,5.33,4.48,3.75,null,null,null,null,null],
+  'Inflasi USA (%)':              [5.4,4.2,3,3,2.6,2.8,3,2.3,1.6,2.2,3.4,2.8,1.6,2.3,2.7,3.4,3.2,2.9,3.8,-0.4,1.6,3.2,2.1,1.5,1.6,0.1,1.3,2.1,2.4,2.3,1.2,4.7,8,4.1,3.2,2.7,null,null,null,null,null],
+  'US National Debt (T USD)':     [...N20, 13.56,14.79,16.07,16.74,17.82,18.15,19.57,20.24,21.52,22.72,26.95,28.43,30.93,33.17,35.46,36.20,null,null,null,null,null],
+  'US GDP Nominal (T USD)':       [...N20, 14.96,15.54,16.19,16.78,17.52,18.21,18.71,19.48,20.58,21.38,21.06,23.00,25.46,27.36,28.78,29.40,null,null,null,null,null],
+  'S&P 500 Index':                [...N20, 1257.6,1257.6,1426.2,1848.4,2058.9,2043.9,2238.8,2673.6,2506.9,3230.8,3756.1,4766.2,3839.5,4769.8,5881.6,5800,null,null,null,null,null],
+  'DXY Dollar Index':             [...N20, 79.4,80.2,79.8,80.1,90.3,98.7,102.2,93.3,96.2,96.6,90,95.9,103.5,101,108.5,99.5,null,null,null,null,null],
+  'US Budget Deficit (T USD)':    [...N20, -1.294,-1.3,-1.087,-0.68,-0.485,-0.438,-0.585,-0.665,-0.779,-0.984,-3.132,-2.775,-1.375,-1.695,-1.833,-2.0,null,null,null,null,null],
+  'US Net Interest (B USD)':      [...N20, 196.2,230,220,221,229,223,240,263,325,375,338,352,475,659,882,950,null,null,null,null,null],
+  'Pengangguran USA (%)':         [...N20, 9.6,8.9,7.9,6.7,5.6,5,4.7,4.1,3.9,3.5,6.7,3.9,3.5,3.7,4.1,4.2,null,null,null,null,null],
+
+  // ── GROUP: utang_global ── (Excel, 2010-2025)
+  'Global Debt/GDP (%)':          [...N20, 277,284,289,293,295,300,309,313,320,322,356,353,347,336,329,335,null,null,null,null,null],
+  'US Debt/GDP (%)':              [...N20, 91,96,99,99,99,99,104,104,105,106,129,125,121,121,123,125,null,null,null,null,null],
+  'China Debt/GDP (%)':           [...N20, 33,37,42,47,51,55,58,60,62,64,70,72,74,77,80,82,null,null,null,null,null],
+  'Japan Debt/GDP (%)':           [...N20, 207,213,219,222,227,229,232,234,237,238,256,259,261,258,255,256,null,null,null,null,null],
+  'Global Debt Total (T USD)':    [...N20, 198,206,213,219,226,231,237,241,246,253,297,303,307,313,318,325,null,null,null,null,null],
+
+  // ── GROUP: ai_tech ── (Excel, 2010-2025)
+  'Global AI Investment (B USD)': [...N20, 2,3,4,5.5,7,10,15,22,32,40,48,75,92,103,120,150,null,null,null,null,null],
+  'GPU Compute (PFLOP/s)':        [...N20, 0.01,0.05,0.2,0.5,1,2,5,12,30,80,200,500,1200,3000,8000,20000,null,null,null,null,null],
+  'PHK Tech Global (Ribu)':       [...N20, null,null,null,15,20,25,30,55,80,95,90,105,160,265,310,380,null,null,null,null,null],
+  'Risiko Otomasi Pekerjaan (%)': [...N20, 9,10,12,15,17,20,25,28,30,33,36,40,47,56,65,70,null,null,null,null,null],
+  'AI Company Valuation (B USD)': [...N20, 0.5,1,2,3,5,8,12,20,35,50,80,120,200,800,3000,5000,null,null,null,null,null],
+
+  // ── GROUP: geopolitik ── (Excel, 2010-2025)
+  'US Defense Budget (B USD)':    [...N20, 698,711,691,633,609,598,604,616,649,732,778,801,858,916,967,1010,null,null,null,null,null],
+  'China Defense Budget (B USD)': [...N20, 119,131,145,158,174,191,210,228,250,261,252,293,292,296,310,340,null,null,null,null,null],
+  'Global Conflict Index':        [...N20, 63,65,66,67,68,64,63,62,65,70,72,71,79,82,86,88,null,null,null,null,null],
+  'Nuklir Warhead Global':        [...N20, 22600,22400,22200,22100,22000,21900,21700,21500,21400,21400,21300,21200,21100,21000,20900,20800,null,null,null,null,null],
+  'Harga Emas (USD/oz)':          [...N20, 1225,1571,1669,1412,1266,1060,1151,1257,1268,1477,1770,1798,1800,1943,2625,3100,null,null,null,null,null],
+  'Harga Minyak WTI (USD/bbl)':   [...N20, 79.5,111.3,111.7,108.7,99,52.3,44,53.5,71.3,64.4,41.8,70.9,99,82.6,80,75,null,null,null,null,null],
+  'Bitcoin (USD)':                [...N20, 0.08,5,13,815,319,431,963,13880,3709,7194,28990,46306,16547,42265,93429,97000,null,null,null,null,null],
+  'FAO Food Price Index':         [...N20, 165,228,213,199,189,164,162,174,168,172,198,233,259,124,118,120,null,null,null,null,null],
+  'Gandum / Wheat (USD/bushel)':  [...N20, 5.1,7.5,9,6.4,5.9,4.7,3.6,4.1,5.1,4.6,5.4,7.7,10.7,5.8,5.3,5.5,null,null,null,null,null],
+
+  // ── GROUP: tenaga_kerja ── (HTML Elsa, 1990-2025)
+  'Pajak Wajib ID (T IDR)':       [35,43,50,57,68,82,100,115,120,130,185,242,264,275,306,347,411,491,658,620,723,879,981,1072,1147,1240,1285,1340,1520,1550,1070,1278,1717,1869,1800,1950,null,null,null,null,null],
+  'Pajak Khusus ID (T IDR)':      [5,6,7,8,10,12,15,18,20,25,30,35,40,45,55,65,75,90,103,110,120,131,141,154,158,168,175,183,195,172,160,150,170,190,210,220,null,null,null,null,null],
+  'Pajak Wajib Sulbar (M IDR)':   [50,65,80,100,130,165,200,240,260,300,380,430,480,530,600,680,750,820,920,960,1000,1050,1100,1150,1200,1250,1300,1350,1400,1450,1300,1200,1400,1500,1700,1800,null,null,null,null,null],
+  'Pajak Khusus Sulbar (M IDR)':  [30,40,50,65,85,110,140,170,180,190,250,300,340,380,420,470,520,570,630,660,700,730,760,790,820,840,860,880,900,920,880,800,900,1000,1100,1200,null,null,null,null,null],
+  'UMR Indonesia (Rp/bln)':       [45000,55000,68000,82000,100000,130000,160000,185000,200000,215000,275000,360000,420000,480000,510000,565000,640000,720000,820000,910000,1020000,1120000,1310000,1620000,1960000,2150000,2560000,2750000,2950000,3200000,3200000,3200000,3300000,3430000,3640000,3880000,null,null,null,null,null],
+  'UMR Sulbar (Rp/bln)':          [35000,45000,55000,67000,82000,107000,132000,155000,165000,175000,225000,295000,345000,395000,420000,465000,535000,608000,705000,795000,895000,1006000,1165000,1385000,1625000,1864000,2017000,2150000,2369000,2546000,2679000,2679000,2903000,3042000,3104000,3290000,null,null,null,null,null],
+  'Lowongan Kerja ID (Orang)':    [180000,175000,170000,165000,160000,155000,150000,145000,90000,95000,120000,125000,110000,115000,130000,135000,140000,145000,140000,120000,145000,180000,200000,190000,185000,170000,175000,200000,220000,250000,50000,59000,18000,216000,630000,938000,null,null,null,null,null],
+  'Lowongan Kerja Sulbar (Orang)':[3000,2900,2800,2700,2600,2500,2400,2300,1500,1600,2000,2100,1800,1900,2200,2300,2400,2500,2400,2000,2500,3000,3500,3200,3100,2800,2900,3300,3600,4200,900,1000,500,3000,8000,12000,null,null,null,null,null],
+  'Pengangguran ID (Juta Jiwa)':  [8,8.3,8.5,8.4,7.7,7.2,7,7.5,13.7,12,10.1,8,9.1,9.5,10.3,11.9,11.1,10,9.4,9.3,8.3,7.7,7.2,7.4,7.2,7.6,7,7,7,7.1,9.8,9.5,9,8.5,7.5,7,null,null,null,null,null],
+  'Pengangguran Sulbar (Ribu)':   [30,32,35,34,32,30,28,30,75,65,52,48,55,58,62,68,64,58,55,54,50,50,48,50,49,52,48,48,47,48,65,45,43,40,38,35,null,null,null,null,null],
+  'PHK Indonesia (Juta Jiwa)':    [0.8,0.9,0.8,0.8,0.7,0.7,0.6,1.5,4.5,3.5,2.5,2.2,2,1.8,1.5,1.4,1.3,1.2,1.5,1.8,1.5,1.4,1.3,1.2,1.3,1.5,1.4,1.3,1.2,1.1,3.5,2,1.5,1.2,1,0.9,null,null,null,null,null],
+  'PHK Sulbar (Ribu Jiwa)':       [1.5,1.7,1.5,1.5,1.3,1.3,1.2,2.8,8.5,6.5,4.5,4,3.5,3.2,2.8,2.5,2.3,2.2,2.8,3.2,2.8,2.5,2.3,2.2,2.4,2.8,2.5,2.3,2.2,2,6.5,5,4,4,3,3,null,null,null,null,null],
+
+  // ── GROUP: harga_pangan ── (HTML Elsa, 1990-2025)
+  'Beras Nasional (Rp/5kg)':      [5500,6000,6500,7000,7500,8500,9500,16000,20000,18000,14000,16000,17000,17500,18000,22000,26000,28000,30000,31500,35000,38000,39000,40000,41000,42000,42500,43000,43500,44000,43000,42500,42500,40000,45000,45000,null,null,null,null,null],
+  'Beras Sulbar (Rp/5kg)':        [5000,5500,6000,6500,7000,8000,9000,15000,18500,16500,12500,14500,15500,16000,16500,20000,24000,26000,28000,29500,33000,35500,36500,37500,38500,39500,40000,40500,41000,41500,40000,37500,37500,38000,42000,43000,null,null,null,null,null],
+  'Kopi Nasional (Rp/kg)':        [4500,4200,4000,4300,5500,7000,6500,6800,7200,5800,6500,5800,5200,5500,6200,7000,7500,8500,9500,9200,12000,16000,14000,12500,13000,13500,12000,13000,14000,14000,16000,20000,37500,40000,45000,52000,null,null,null,null,null],
+  'Kopi Sulbar (Rp/kg)':          [4900,4600,4400,4700,6000,7700,7100,7400,7800,6300,7000,6300,5700,6000,6800,7700,8200,9300,10500,10100,13200,17500,15500,13800,14300,14900,13200,14300,15500,15500,17800,22000,39500,42000,47000,54000,null,null,null,null,null],
+  'Gula Nasional (Rp/kg)':        [1200,1300,1400,1500,1700,2000,2500,3500,5000,4500,4800,5500,5200,5000,5500,6200,7200,7800,8500,9000,10000,11500,12000,12500,13000,13500,13500,13500,13500,13500,14000,15000,15000,17000,18000,19000,null,null,null,null,null],
+  'Gula Sulbar (Rp/kg)':          [1300,1400,1500,1600,1800,2200,2700,3800,5500,5000,5200,6000,5700,5500,6000,6700,7700,8300,9000,9500,10500,12000,12500,13000,13500,14000,14000,14000,14000,14000,14500,15500,15500,17500,18500,19500,null,null,null,null,null],
+  'Minyak Sawit Nasional (Rp/kg)':[1000,1100,1100,1200,1400,1800,2200,2800,4000,3500,3800,4200,3800,4200,5000,5500,6200,7500,8500,7500,8500,10000,9000,8500,9000,8500,8500,9000,9000,9000,9500,10500,12000,13000,14000,15000,null,null,null,null,null],
+  'Minyak Sawit Sulbar (Rp/kg)':  [950,1000,1050,1100,1300,1700,2100,2700,3800,3300,3600,4000,3600,4000,4800,5200,5900,7200,8200,7200,8200,9600,8600,8200,8700,8200,8200,8700,8700,8700,9100,10000,11500,12500,13500,14000,null,null,null,null,null],
+  'Tepung Nasional (Rp/kg)':      [1500,1600,1700,1800,2000,2300,2500,3500,5000,4500,3800,4200,4500,4800,5200,5800,6200,7200,9000,8000,8500,9000,9000,9500,10000,10500,10500,10500,11000,11000,11000,11000,12000,12500,12500,12000,null,null,null,null,null],
+  'Ayam Nasional (Rp/kg)':        [3500,4000,4500,5000,5500,6500,7000,9000,14000,12000,11000,13000,14000,15000,16000,17000,18500,19000,21000,21500,22000,24000,25000,26000,27000,27500,27500,28000,28000,30000,29000,30000,28000,32000,33000,28750,null,null,null,null,null],
+  'Ayam Sulbar (Rp/kg)':          [3200,3700,4200,4700,5100,6000,6600,8500,13000,11000,10200,12000,13000,14000,15000,16000,17200,17800,19500,20000,20500,22500,23500,24500,25500,26000,26000,26500,26500,28000,27000,28000,26000,30000,31000,26500,null,null,null,null,null],
+  'Kedelai Nasional (Rp/kg)':     [800,900,1000,1100,1300,1700,2000,3000,5000,4200,3800,4000,4500,4800,5000,6000,6200,7000,9000,8000,9000,10500,10500,12500,13000,13000,13000,13500,13500,13000,14000,15000,15000,17000,18000,18500,null,null,null,null,null],
+
+  // ── GROUP: properti_aset ── (HTML Elsa, 1990-2025)
+  'Rumah 20×20 Nasional (Rp)':    [50000000,55000000,60000000,65000000,72000000,80000000,90000000,100000000,100000000,98000000,100000000,105000000,110000000,115000000,120000000,125000000,130000000,135000000,140000000,145000000,150000000,160000000,168000000,176000000,182000000,186000000,189000000,192000000,194000000,197000000,198000000,200000000,250000000,300000000,325000000,350000000,null,null,null,null,null],
+  'Rumah 20×20 Sulbar (Rp)':      [40000000,44000000,48000000,52000000,58000000,65000000,73000000,80000000,80000000,78000000,80000000,83000000,87000000,91000000,95000000,100000000,104000000,108000000,112000000,116000000,120000000,128000000,135000000,140000000,144000000,146000000,148000000,148000000,148000000,148000000,149000000,150000000,180000000,200000000,220000000,240000000,null,null,null,null,null],
+  'Tanah 1m² Nasional (Rp)':      [50000,60000,72000,85000,100000,120000,145000,170000,165000,160000,175000,200000,220000,240000,270000,310000,360000,410000,470000,490000,510000,540000,560000,580000,600000,610000,620000,625000,635000,640000,645000,650000,850000,1000000,1200000,1475000,null,null,null,null,null],
+  'Tanah 1m² Sulbar (Rp)':        [25000,30000,36000,42000,50000,60000,72000,85000,82000,80000,88000,100000,110000,120000,135000,155000,180000,205000,235000,245000,255000,270000,285000,300000,315000,325000,335000,345000,365000,380000,395000,400000,550000,650000,800000,925000,null,null,null,null,null],
+  'Toyota Avanza OTR Nasional (Rp)':[35000000,42000000,50000000,58000000,68000000,78000000,88000000,95000000,90000000,88000000,90000000,95000000,100000000,135000000,140000000,145000000,150000000,155000000,165000000,165000000,170000000,175000000,180000000,185000000,190000000,190000000,193000000,193000000,200000000,200000000,205000000,206000000,237000000,243000000,245000000,298000000,null,null,null,null,null],
+  'Honda Beat OTR Nasional (Rp)':  [3000000,3500000,4000000,4500000,5000000,5500000,6000000,6500000,7000000,7000000,7500000,8000000,8500000,9000000,10000000,11000000,12000000,13000000,14000000,14500000,15000000,15500000,16000000,16000000,16500000,16500000,17000000,17000000,17500000,17500000,17000000,17000000,18000000,19000000,20000000,20500000,null,null,null,null,null],
+  'HP Flagship Nasional (Rp)':     [800000,900000,1000000,1200000,1500000,2000000,2500000,3000000,3000000,2800000,3000000,3200000,3500000,4000000,4500000,5000000,5500000,6500000,7500000,8500000,10000000,11000000,11500000,12000000,12500000,13000000,13000000,13000000,13000000,13000000,13000000,13000000,13500000,14000000,15000000,16000000,null,null,null,null,null],
+
+  // ── GROUP: demografi ── (HTML Elsa, 1990-2025)
+  'Populasi Indonesia (Juta)':    [179,181,184,186,188,191,193,196,198,200,206,209,211,214,217,220,223,226,228,231,240,244,248,252,256,259,262,265,267,270,270,273,275,278,281,284,null,null,null,null,null],
+  'Populasi Sulbar (Juta)':       [0.85,0.87,0.89,0.91,0.93,0.95,0.97,0.99,1,1.02,1.06,1.08,1.1,1.12,1.15,1.17,1.19,1.2,1.22,1.24,1.26,1.27,1.28,1.29,1.3,1.31,1.32,1.33,1.34,1.35,1.32,1.31,1.33,1.36,1.39,1.41,null,null,null,null,null],
+  'Lulusan SMA Indonesia (Juta/thn)':[1.5,1.6,1.7,1.8,1.9,2,2.1,2.2,2,2.1,2.3,2.4,2.5,2.6,2.7,2.8,2.9,3,3.1,3.2,3.3,3.4,3.5,3.6,3.8,4,4.2,4.1,3.9,3.6,3.4,3.2,3,2.8,2.5,2.3,null,null,null,null,null],
+  'Lulusan SMA Sulbar (Ribu/thn)': [4,4.5,5,5.5,6,6.5,7,7.5,7,7.5,8,8.5,9,9.5,10,10.5,11,11.5,12,12.5,13,13.5,14,14.5,15.5,16.5,17,16.5,16,15.5,15.5,15,14,13,12,11,null,null,null,null,null],
+
+  // ══ DATA BARU DARI EXCEL (AMBA-CORPS 2026) ══
+
+  // ── GROUP: us_makro_ext ── (Sheet Makro AS & Siklus Suku Bunga)
+  'US Current Account (% GDP)':    [...N20, -3.0,-2.9,-2.7,-2.2,-2.1,-2.4,-2.3,-2.3,-2.4,-2.2,-2.9,-3.6,-3.8,-3.3,-3.5,-3.6, ...N5],
+  'S&P 500 Return YoY (%)':        [...N20, 15.1,0.0,16.0,32.4,13.7,1.4,12.0,21.8,-4.4,31.5,18.4,28.7,-19.4,26.3,23.3,null, ...N5],
+  'Fed Rate Perubahan YoY (%)':    [...N20, 0,0,0,0,0,0.25,0.25,0.75,1.0,-0.75,-1.5,0,4.25,1.0,-1.0,-0.25, ...N5],
+
+  // ── GROUP: ai_tech_ext ── (Sheet AI & Pekerjaan)
+  'AI Startups Baru':              [...N20, 500,700,900,1200,1600,2100,2800,3500,4200,4800,5200,6000,6700,7200,8000,9500, ...N5],
+  'AI Users Global (Juta)':        [...N20, null,null,null,null,null,null,null,null,null,null,null,null,100,180,400,600, ...N5],
+  'AI Papers/Tahun':               [...N20, 5000,6500,8000,10000,12500,16000,22000,30000,40000,52000,65000,85000,110000,150000,200000,260000, ...N5],
+  'AI Patent Filings':             [...N20, 3000,4000,5000,6500,8000,10500,13000,17000,22000,27000,33000,40000,50000,65000,85000,110000, ...N5],
+
+  // ── GROUP: geopolitik_ext ── (Sheet Geopolitik)
+  'Global Military Spending (T USD)':[...N20, 1.63,1.74,1.76,1.75,1.78,1.80,1.84,1.91,1.96,2.01,2.10,2.11,2.24,2.44,2.72,2.90, ...N5],
+  'US Troops Overseas (Ribu)':     [...N20, 220,225,218,210,205,200,195,190,185,180,185,185,180,175,172,170, ...N5],
+  'Jumlah Perang Aktif':           [...N20, 40,42,43,44,46,48,49,50,52,54,56,57,60,63,65,67, ...N5],
+
+  // ── GROUP: utang_global_ext ── (Sheet Utang Global)
+  'EU Avg Debt/GDP (%)':           [...N20, 85,87,90,90,93,92,92,90,91,91,98,99,95,93,91,92, ...N5],
+  'EM Debt (T USD)':               [...N20, 15,16,17,18,19,20,22,23,25,27,31,32,33,35,37,39, ...N5],
+  'Global Corp Debt (T USD)':      [...N20, 51,53,55,57,59,61,64,67,70,74,84,87,89,92,95,98, ...N5],
+
+  // ── GROUP: komoditas_global ── (Sheet Komoditas & Pangan)
+  'Kelaparan Global (Miliar Jiwa)':[...N20, 1.01,1.01,1.00,0.99,0.99,0.98,0.97,0.97,0.97,0.96,1.00,1.00,1.02,1.02,1.02,1.03, ...N5],
+  'Krisis Pangan Akut (Juta Jiwa)':[...N20, 950,970,960,940,935,920,910,905,900,690,155,193,258,281,295,310, ...N5],
+  'CRB Commodity Index':           [...N20, 496,571,542,479,455,393,381,413,432,437,455,525,605,538,555,560, ...N5],
+  'Coal Price (USD/ton)':          [...N20, 95,120,90,65,66,55,57,80,80,70,60,120,320,100,110,105, ...N5],
+
+  // ── GROUP: prediksi_2030 ── (Sheet Prediksi & Solusi - WEF/Goldman Sachs)
+  'Proyeksi PHK AI Global (Juta)': [...Array(35).fill(null), 14,20,30,50,80,120],
+  'Proyeksi Kerja Baru AI (Juta)': [...Array(35).fill(null), 11,15,20,28,35,45],
+  'Proyeksi Reskilling AI (%)':    [...Array(35).fill(null), 40,44,50,58,65,70]
+};
+
+// ══════════════════════════════════════════════════════════
+//  CONFIG: color, group, unit, source
+// ══════════════════════════════════════════════════════════
+const CFG = {
+  // IDN MAKRO
+  'M2 Supply Indonesia (T IDR)':   { g:'idn_makro', c:'#ef4444', u:'T IDR', src:'elsa' },
+  'Suku Bunga Indonesia (%)':      { g:'idn_makro', c:'#f87171', u:'%', src:'elsa' },
+  'Inflasi Indonesia (%)':         { g:'idn_makro', c:'#fca5a5', u:'%', src:'elsa' },
+  'GDP Indonesia (T IDR)':         { g:'idn_makro', c:'#8b5cf6', u:'T IDR', src:'elsa' },
+  'GDP Sulbar (M IDR)':            { g:'idn_makro', c:'#c4b5fd', u:'M IDR', src:'elsa' },
+  'Kurs USD/IDR':                  { g:'idn_makro', c:'#22d3ee', u:'Rp', src:'elsa' },
+  'Kurs JPY/IDR':                  { g:'idn_makro', c:'#67e8f9', u:'Rp', src:'elsa' },
+  'Suku Bunga Jepang (%)':         { g:'idn_makro', c:'#a78bfa', u:'%', src:'elsa' },
+  // US & GLOBAL MAKRO
+  'M2 Supply USA (T USD)':         { g:'us_makro', c:'#3b82f6', u:'T USD', src:'elsa' },
+  'Suku Bunga USA (%)':            { g:'us_makro', c:'#60a5fa', u:'%', src:'elsa' },
+  'Inflasi USA (%)':               { g:'us_makro', c:'#93c5fd', u:'%', src:'elsa' },
+  'US National Debt (T USD)':      { g:'us_makro', c:'#f59e0b', u:'T USD', src:'xlsx' },
+  'US GDP Nominal (T USD)':        { g:'us_makro', c:'#fcd34d', u:'T USD', src:'xlsx' },
+  'S&P 500 Index':                 { g:'us_makro', c:'#10b981', u:'points', src:'xlsx' },
+  'DXY Dollar Index':              { g:'us_makro', c:'#34d399', u:'index', src:'xlsx' },
+  'US Budget Deficit (T USD)':     { g:'us_makro', c:'#f87171', u:'T USD', src:'xlsx' },
+  'US Net Interest (B USD)':       { g:'us_makro', c:'#fca5a5', u:'B USD', src:'xlsx' },
+  'Pengangguran USA (%)':          { g:'us_makro', c:'#fb923c', u:'%', src:'xlsx' },
+  // UTANG GLOBAL
+  'Global Debt/GDP (%)':           { g:'utang_global', c:'#ef4444', u:'%', src:'xlsx' },
+  'US Debt/GDP (%)':               { g:'utang_global', c:'#f59e0b', u:'%', src:'xlsx' },
+  'China Debt/GDP (%)':            { g:'utang_global', c:'#f87171', u:'%', src:'xlsx' },
+  'Japan Debt/GDP (%)':            { g:'utang_global', c:'#fbbf24', u:'%', src:'xlsx' },
+  'Global Debt Total (T USD)':     { g:'utang_global', c:'#dc2626', u:'T USD', src:'xlsx' },
+  // AI & TECH
+  'Global AI Investment (B USD)':  { g:'ai_tech', c:'#a855f7', u:'B USD', src:'xlsx' },
+  'GPU Compute (PFLOP/s)':         { g:'ai_tech', c:'#c084fc', u:'PFLOP/s', src:'xlsx' },
+  'PHK Tech Global (Ribu)':        { g:'ai_tech', c:'#e879f9', u:'ribu orang', src:'xlsx' },
+  'Risiko Otomasi Pekerjaan (%)':  { g:'ai_tech', c:'#f0abfc', u:'%', src:'xlsx' },
+  'AI Company Valuation (B USD)':  { g:'ai_tech', c:'#d946ef', u:'B USD', src:'xlsx' },
+  // GEOPOLITIK
+  'US Defense Budget (B USD)':     { g:'geopolitik', c:'#3b82f6', u:'B USD', src:'xlsx' },
+  'China Defense Budget (B USD)':  { g:'geopolitik', c:'#ef4444', u:'B USD', src:'xlsx' },
+  'Global Conflict Index':         { g:'geopolitik', c:'#f97316', u:'index', src:'xlsx' },
+  'Nuklir Warhead Global':         { g:'geopolitik', c:'#fbbf24', u:'warheads', src:'xlsx' },
+  'Harga Emas (USD/oz)':           { g:'geopolitik', c:'#f59e0b', u:'USD/oz', src:'xlsx' },
+  'Harga Minyak WTI (USD/bbl)':    { g:'geopolitik', c:'#78716c', u:'USD/bbl', src:'xlsx' },
+  'Bitcoin (USD)':                 { g:'geopolitik', c:'#fb923c', u:'USD', src:'xlsx' },
+  'FAO Food Price Index':          { g:'geopolitik', c:'#84cc16', u:'index', src:'xlsx' },
+  'Gandum / Wheat (USD/bushel)':   { g:'geopolitik', c:'#d97706', u:'USD/bu', src:'xlsx' },
+  // TENAGA KERJA
+  'Pajak Wajib ID (T IDR)':        { g:'tenaga_kerja', c:'#d946ef', u:'T IDR', src:'elsa' },
+  'Pajak Khusus ID (T IDR)':       { g:'tenaga_kerja', c:'#e879f9', u:'T IDR', src:'elsa' },
+  'Pajak Wajib Sulbar (M IDR)':    { g:'tenaga_kerja', c:'#f0abfc', u:'M IDR', src:'elsa' },
+  'Pajak Khusus Sulbar (M IDR)':   { g:'tenaga_kerja', c:'#f5d0fe', u:'M IDR', src:'elsa' },
+  'UMR Indonesia (Rp/bln)':        { g:'tenaga_kerja', c:'#84cc16', u:'Rp', src:'elsa' },
+  'UMR Sulbar (Rp/bln)':           { g:'tenaga_kerja', c:'#a3e635', u:'Rp', src:'elsa' },
+  'Lowongan Kerja ID (Orang)':     { g:'tenaga_kerja', c:'#0ea5e9', u:'orang', src:'elsa' },
+  'Lowongan Kerja Sulbar (Orang)': { g:'tenaga_kerja', c:'#38bdf8', u:'orang', src:'elsa' },
+  'Pengangguran ID (Juta Jiwa)':   { g:'tenaga_kerja', c:'#f97316', u:'juta jiwa', src:'elsa' },
+  'Pengangguran Sulbar (Ribu)':    { g:'tenaga_kerja', c:'#fb923c', u:'ribu jiwa', src:'elsa' },
+  'PHK Indonesia (Juta Jiwa)':     { g:'tenaga_kerja', c:'#dc2626', u:'juta jiwa', src:'elsa' },
+  'PHK Sulbar (Ribu Jiwa)':        { g:'tenaga_kerja', c:'#f87171', u:'ribu jiwa', src:'elsa' },
+  // HARGA PANGAN
+  'Beras Nasional (Rp/5kg)':       { g:'harga_pangan', c:'#e2e8f0', u:'Rp', src:'elsa' },
+  'Beras Sulbar (Rp/5kg)':         { g:'harga_pangan', c:'#94a3b8', u:'Rp', src:'elsa' },
+  'Kopi Nasional (Rp/kg)':         { g:'harga_pangan', c:'#b45309', u:'Rp', src:'elsa' },
+  'Kopi Sulbar (Rp/kg)':           { g:'harga_pangan', c:'#d97706', u:'Rp', src:'elsa' },
+  'Gula Nasional (Rp/kg)':         { g:'harga_pangan', c:'#047857', u:'Rp', src:'elsa' },
+  'Gula Sulbar (Rp/kg)':           { g:'harga_pangan', c:'#059669', u:'Rp', src:'elsa' },
+  'Minyak Sawit Nasional (Rp/kg)': { g:'harga_pangan', c:'#fbbf24', u:'Rp', src:'elsa' },
+  'Minyak Sawit Sulbar (Rp/kg)':   { g:'harga_pangan', c:'#fcd34d', u:'Rp', src:'elsa' },
+  'Tepung Nasional (Rp/kg)':       { g:'harga_pangan', c:'#ca8a04', u:'Rp', src:'elsa' },
+  'Ayam Nasional (Rp/kg)':         { g:'harga_pangan', c:'#ea580c', u:'Rp', src:'elsa' },
+  'Ayam Sulbar (Rp/kg)':           { g:'harga_pangan', c:'#f97316', u:'Rp', src:'elsa' },
+  'Kedelai Nasional (Rp/kg)':      { g:'harga_pangan', c:'#65a30d', u:'Rp', src:'elsa' },
+  // PROPERTI & ASET
+  'Rumah 20×20 Nasional (Rp)':     { g:'properti_aset', c:'#be123c', u:'Rp', src:'elsa' },
+  'Rumah 20×20 Sulbar (Rp)':       { g:'properti_aset', c:'#f43f5e', u:'Rp', src:'elsa' },
+  'Tanah 1m² Nasional (Rp)':       { g:'properti_aset', c:'#9f1239', u:'Rp', src:'elsa' },
+  'Tanah 1m² Sulbar (Rp)':         { g:'properti_aset', c:'#e11d48', u:'Rp', src:'elsa' },
+  'Toyota Avanza OTR Nasional (Rp)':{g:'properti_aset', c:'#4338ca', u:'Rp', src:'elsa' },
+  'Honda Beat OTR Nasional (Rp)':  { g:'properti_aset', c:'#3b82f6', u:'Rp', src:'elsa' },
+  'HP Flagship Nasional (Rp)':     { g:'properti_aset', c:'#a21caf', u:'Rp', src:'elsa' },
+  // DEMOGRAFI
+  'Populasi Indonesia (Juta)':     { g:'demografi', c:'#14b8a6', u:'juta jiwa', src:'elsa' },
+  'Populasi Sulbar (Juta)':        { g:'demografi', c:'#2dd4bf', u:'juta jiwa', src:'elsa' },
+  'Lulusan SMA Indonesia (Juta/thn)':{g:'demografi', c:'#0284c7', u:'juta/thn', src:'elsa' },
+  'Lulusan SMA Sulbar (Ribu/thn)': { g:'demografi', c:'#38bdf8', u:'ribu/thn', src:'elsa' },
+  // US MAKRO EXT
+  'US Current Account (% GDP)':    { g:'us_makro', c:'#7dd3fc', u:'% GDP', src:'xlsx' },
+  'S&P 500 Return YoY (%)':        { g:'us_makro', c:'#4ade80', u:'%', src:'xlsx' },
+  'Fed Rate Perubahan YoY (%)':    { g:'us_makro', c:'#67e8f9', u:'%', src:'xlsx' },
+  // AI TECH EXT
+  'AI Startups Baru':              { g:'ai_tech', c:'#e879f9', u:'perusahaan', src:'xlsx' },
+  'AI Users Global (Juta)':        { g:'ai_tech', c:'#d946ef', u:'juta pengguna', src:'xlsx' },
+  'AI Papers/Tahun':               { g:'ai_tech', c:'#818cf8', u:'makalah', src:'xlsx' },
+  'AI Patent Filings':             { g:'ai_tech', c:'#6366f1', u:'paten', src:'xlsx' },
+  // GEOPOLITIK EXT
+  'Global Military Spending (T USD)': { g:'geopolitik', c:'#dc2626', u:'T USD', src:'xlsx' },
+  'US Troops Overseas (Ribu)':     { g:'geopolitik', c:'#f87171', u:'ribu personel', src:'xlsx' },
+  'Jumlah Perang Aktif':           { g:'geopolitik', c:'#fbbf24', u:'konflik', src:'xlsx' },
+  // UTANG GLOBAL EXT
+  'EU Avg Debt/GDP (%)':           { g:'utang_global', c:'#60a5fa', u:'%', src:'xlsx' },
+  'EM Debt (T USD)':               { g:'utang_global', c:'#a78bfa', u:'T USD', src:'xlsx' },
+  'Global Corp Debt (T USD)':      { g:'utang_global', c:'#f472b6', u:'T USD', src:'xlsx' },
+  // KOMODITAS GLOBAL
+  'Kelaparan Global (Miliar Jiwa)':{ g:'komoditas_global', c:'#ef4444', u:'miliar jiwa', src:'xlsx' },
+  'Krisis Pangan Akut (Juta Jiwa)':{ g:'komoditas_global', c:'#f97316', u:'juta jiwa', src:'xlsx' },
+  'CRB Commodity Index':           { g:'komoditas_global', c:'#d97706', u:'index', src:'xlsx' },
+  'Coal Price (USD/ton)':          { g:'komoditas_global', c:'#78716c', u:'USD/ton', src:'xlsx' },
+  // PREDIKSI 2025-2030
+  'Proyeksi PHK AI Global (Juta)': { g:'prediksi_2030', c:'#f43f5e', u:'juta orang', src:'xlsx' },
+  'Proyeksi Kerja Baru AI (Juta)': { g:'prediksi_2030', c:'#10b981', u:'juta pekerjaan', src:'xlsx' },
+  'Proyeksi Reskilling AI (%)':    { g:'prediksi_2030', c:'#8b5cf6', u:'%', src:'xlsx' }
+};
+
+const GROUP_META = {
+  idn_makro:     { label: '🇮🇩 Indonesia Makro', color: '#ef4444' },
+  us_makro:      { label: '🇺🇸 US & Global Makro', color: '#3b82f6' },
+  utang_global:  { label: '💸 Utang Global', color: '#f59e0b' },
+  ai_tech:       { label: '🤖 AI & Teknologi', color: '#a855f7' },
+  geopolitik:    { label: '⚔️ Geopolitik & Komoditas', color: '#f97316' },
+  tenaga_kerja:  { label: '👷 Pajak & Ketenagakerjaan', color: '#d946ef' },
+  harga_pangan:  { label: '🛒 Harga Pangan', color: '#10b981' },
+  properti_aset: { label: '🏠 Properti & Aset', color: '#f43f5e' },
+  demografi:     { label: '👥 Demografi', color: '#14b8a6' },
+  komoditas_global: { label: '🌾 Komoditas & Pangan Global', color: '#d97706' },
+  prediksi_2030: { label: '🔮 Proyeksi AI 2025–2030', color: '#f43f5e' }
+};
+
+const PRESETS = {
+  greatreset: ['Suku Bunga USA (%)', 'US National Debt (T USD)', 'M2 Supply USA (T USD)', 'S&P 500 Index', 'Harga Emas (USD/oz)'],
+  idn_global:  ['Inflasi Indonesia (%)', 'Inflasi USA (%)', 'Kurs USD/IDR', 'GDP Indonesia (T IDR)', 'Harga Emas (USD/oz)'],
+  ai:          ['Global AI Investment (B USD)', 'GPU Compute (PFLOP/s)', 'PHK Tech Global (Ribu)', 'Risiko Otomasi Pekerjaan (%)', 'AI Company Valuation (B USD)'],
+  geopolitik:  ['US Defense Budget (B USD)', 'China Defense Budget (B USD)', 'Harga Emas (USD/oz)', 'Global Conflict Index', 'Bitcoin (USD)'],
+  pangan:      ['Beras Nasional (Rp/5kg)', 'Gula Nasional (Rp/kg)', 'Ayam Nasional (Rp/kg)', 'Minyak Sawit Nasional (Rp/kg)', 'Kopi Nasional (Rp/kg)'],
+  aset:        ['Rumah 20×20 Nasional (Rp)', 'Tanah 1m² Nasional (Rp)', 'Toyota Avanza OTR Nasional (Rp)', 'UMR Indonesia (Rp/bln)', 'HP Flagship Nasional (Rp)'],
+  prediksi:    ['Proyeksi PHK AI Global (Juta)', 'Proyeksi Kerja Baru AI (Juta)', 'Proyeksi Reskilling AI (%)', 'Global AI Investment (B USD)', 'Risiko Otomasi Pekerjaan (%)']
+};
+
+const CRISIS_YEARS = {
+  '1998': { label: 'Krismon Asia', color: 'rgba(255,60,60,0.1)', border: 'rgba(255,60,60,0.55)' },
+  '2008': { label: 'GFC / Subprime', color: 'rgba(255,140,0,0.08)', border: 'rgba(255,140,0,0.4)' },
+  '2020': { label: 'COVID-19', color: 'rgba(50,220,100,0.07)', border: 'rgba(50,220,100,0.4)' }
+};
+
+// ══════════════════════════════════════════════════════════
+//  CHART INIT
+// ══════════════════════════════════════════════════════════
+let chart;
+let yearRange = [0, 40];
+
+function normalize(arr) {
+  const vals = arr.filter(v => v !== null);
+  const mn = Math.min(...vals), mx = Math.max(...vals);
+  if (mx === mn) return arr.map(v => v === null ? null : 50);
+  return arr.map(v => v === null ? null : ((v - mn)/(mx - mn))*100);
+}
+
+function fmtVal(v, key) {
+  if (v === null || v === undefined) return '—';
+  const u = CFG[key].u;
+  if (v >= 1e9) return (v/1e9).toFixed(2)+'M '+u;
+  if (v >= 1e6) return (v/1e6).toFixed(1)+'jt '+u;
+  if (v >= 1000) return v.toLocaleString('id-ID')+'  '+u;
+  return v.toLocaleString('id-ID',{maximumFractionDigits:3})+' '+u;
+}
+
+function getSlicedYears() {
+  return YEARS.slice(yearRange[0], yearRange[1]+1);
+}
+
+function getSlicedData(arr) {
+  return arr.slice(yearRange[0], yearRange[1]+1);
+}
+
+function initChart() {
+  const ctx = document.getElementById('mainChart').getContext('2d');
+  chart = new Chart(ctx, {
+    type: 'line',
+    data: { labels: getSlicedYears(), datasets: [] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      animation: { duration: 400 },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#0a1628',
+          borderColor: '#1e3a5f',
+          borderWidth: 1,
+          padding: 12,
+          titleFont: { size: 12, weight: 'bold', family: 'Syne' },
+          bodyFont: { size: 10, family: 'DM Sans' },
+          titleColor: '#8da8c8',
+          callbacks: {
+            title: ctx => `📅 Tahun ${ctx[0].label}`,
+            label: ctx => {
+              const key = ctx.dataset.label;
+              const realIdx = yearRange[0] + ctx.dataIndex;
+              const v = RAW[key][realIdx];
+              const isNorm = document.getElementById('normalizeToggle').checked;
+              return `  ${key}: ${fmtVal(v,key)}${isNorm?' (Idx: '+ctx.parsed.y.toFixed(1)+'%)':''}`;
+            }
+          }
+        }
+      },
+      scales: {
+        y: {
+          type: 'linear', display: true, position: 'left',
+          grid: { color: 'rgba(20,50,100,0.35)' },
+          ticks: { color: '#3d5a78', font: { size: 9, family: 'JetBrains Mono' } },
+          title: { display: true, text: '', color: '#3d5a78', font: { size: 9, weight: 'bold' } }
+        },
+        x: {
+          grid: { display: false },
+          ticks: { color: '#3d5a78', font: { size: 9 }, maxRotation: 50, maxTicksLimit: 18 }
+        }
+      }
+    }
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+//  RENDER UI
+// ══════════════════════════════════════════════════════════
+function renderVarList() {
+  const container = document.getElementById('varList');
+  container.innerHTML = '';
+  const grouped = {};
+  Object.keys(CFG).forEach(k => {
+    const g = CFG[k].g;
+    if (!grouped[g]) grouped[g] = [];
+    grouped[g].push(k);
+  });
+  Object.keys(GROUP_META).forEach(gKey => {
+    const meta = GROUP_META[gKey];
+    const keys = grouped[gKey] || [];
+    if (!keys.length) return;
+
+    const div = document.createElement('div');
+    div.className = 'var-group';
+
+    const hdr = document.createElement('div');
+    hdr.className = 'group-header';
+    hdr.style.color = meta.color;
+    hdr.innerHTML = `<span class="group-dot" style="background:${meta.color}"></span>${meta.label}`;
+    div.appendChild(hdr);
+
+    keys.forEach(key => {
+      const cfg = CFG[key];
+      const item = document.createElement('label');
+      item.className = 'var-item';
+
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.value = key;
+      cb.id = 'cb_' + key.replace(/[^a-zA-Z0-9]/g,'_');
+      cb.onchange = updateChart;
+
+      const colorDot = document.createElement('div');
+      colorDot.className = 'var-color-dot';
+      colorDot.style.background = cfg.c;
+
+      const name = document.createElement('span');
+      name.className = 'var-name';
+      name.textContent = key;
+
+      const badge = document.createElement('span');
+      badge.className = `var-badge ${cfg.src}`;
+      badge.textContent = cfg.src === 'xlsx' ? 'XLS' : 'WEB';
+
+      item.appendChild(cb);
+      item.appendChild(colorDot);
+      item.appendChild(name);
+      item.appendChild(badge);
+      div.appendChild(item);
+    });
+    container.appendChild(div);
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+//  UPDATE CHART
+// ══════════════════════════════════════════════════════════
+function updateChart() {
+  const selected = Array.from(document.querySelectorAll('#varList input:checked')).map(e => e.value);
+  const isNorm = document.getElementById('normalizeToggle').checked;
+
+  document.getElementById('emptyState').style.display = selected.length ? 'none' : 'flex';
+
+  const slicedYears = getSlicedYears();
+
+  const datasets = selected.map(key => {
+    const fullData = RAW[key];
+    const sliced = fullData.slice(yearRange[0], yearRange[1]+1);
+    const dp = isNorm ? normalize(sliced) : sliced;
+    return {
+      label: key,
+      data: dp,
+      borderColor: CFG[key].c,
+      backgroundColor: CFG[key].c + '14',
+      borderWidth: 2,
+      pointRadius: slicedYears.length <= 20 ? 3 : 0,
+      pointHoverRadius: 5,
+      pointBackgroundColor: CFG[key].c,
+      tension: 0.3,
+      fill: false,
+      spanGaps: true
+    };
+  });
+
+  chart.data.labels = slicedYears;
+  chart.data.datasets = datasets;
+  chart.options.scales.y.title.text = isNorm ? 'RELATIVE TREND INDEX (0–100%)' : '';
+  chart.update('active');
+
+  const sub = selected.length
+    ? `Menganalisis ${selected.length} variabel · ${slicedYears[0]}–${slicedYears[slicedYears.length-1]} (${slicedYears.length} titik data)`
+    : 'Pilih variabel di kiri untuk memulai analisis komparatif.';
+  document.getElementById('chartSub').textContent = sub;
+
+  updateStats(selected);
+  setTimeout(updateAnnotations, 60);
+}
+
+// ══════════════════════════════════════════════════════════
+//  STATS ROW
+// ══════════════════════════════════════════════════════════
+function updateStats(selected) {
+  const row = document.getElementById('statsRow');
+  row.innerHTML = '';
+  selected.slice(0,5).forEach(key => {
+    const arr = RAW[key].filter(v => v !== null);
+    const first = arr[0], last = arr[arr.length-1];
+    const pct = ((last-first)/Math.abs(first)*100).toFixed(0);
+    const c = CFG[key].c;
+    const up = parseFloat(pct) >= 0;
+
+    const card = document.createElement('div');
+    card.className = 'stat-card';
+    card.style.cssText = `background:${c}10;border-color:${c}28`;
+
+    const short = key.length > 22 ? key.slice(0,22)+'…' : key;
+    const lv = last >= 1e9 ? (last/1e9).toFixed(1)+'M' :
+               last >= 1e6 ? (last/1e6).toFixed(1)+'jt' :
+               last >= 1000 ? (last/1000).toFixed(0)+'K' :
+               last.toLocaleString('id-ID',{maximumFractionDigits:2});
+
+    card.innerHTML = `
+      <div class="stat-key" style="color:${c}">${short}</div>
+      <div class="stat-val">${lv}</div>
+      <div class="stat-delta" style="color:${up?'#10b981':'#ef4444'}">${up?'▲':'▼'}${Math.abs(pct)}% vs 1990</div>`;
+    row.appendChild(card);
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+//  CRISIS ANNOTATIONS
+// ══════════════════════════════════════════════════════════
+function updateAnnotations() {
+  const show = document.getElementById('markersToggle').checked;
+  const div = document.getElementById('annotations');
+  div.innerHTML = '';
+  if (!show || !chart || !chart.chartArea) return;
+
+  const { left, right } = chart.chartArea;
+  const slicedYears = getSlicedYears();
+  const n = slicedYears.length;
+  const step = (right - left) / n;
+
+  Object.entries(CRISIS_YEARS).forEach(([yr, info]) => {
+    const idx = slicedYears.indexOf(yr);
+    if (idx < 0) return;
+    const x = left + idx * step;
+    const canvasW = chart.canvas.offsetWidth;
+    const pctL = (x / canvasW) * 100;
+    const pctW = (step * 1.5 / canvasW) * 100;
+
+    const band = document.createElement('div');
+    band.style.cssText = `position:absolute;left:${pctL}%;top:0;bottom:0;width:${Math.max(pctW,0.8)}%;background:${info.color};border-left:1px dashed ${info.border};`;
+
+    const lbl = document.createElement('div');
+    lbl.style.cssText = `position:absolute;top:8px;left:4px;font-size:7.5px;font-weight:700;color:${info.border};letter-spacing:0.06em;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;max-height:90px;overflow:hidden;font-family:'Syne',sans-serif;`;
+    lbl.textContent = `${yr} ▪ ${info.label}`;
+    band.appendChild(lbl);
+    div.appendChild(band);
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+//  YEAR RANGE SLIDER
+// ══════════════════════════════════════════════════════════
+function initYearSlider() {
+  const sStart = document.getElementById('yearStart');
+  const sEnd = document.getElementById('yearEnd');
+  const display = document.getElementById('yearDisplay');
+
+  function sync() {
+    let s = parseInt(sStart.value), e = parseInt(sEnd.value);
+    if (s >= e) { if (this === sStart) s = e - 1; else e = s + 1; }
+    sStart.value = s; sEnd.value = e;
+    yearRange = [s, e];
+    display.textContent = `${YEARS[s] || YEARS[0]} – ${YEARS[e] || YEARS[YEARS.length-1]}`;
+    updateChart();
+  }
+  sStart.addEventListener('input', sync);
+  sEnd.addEventListener('input', sync);
+}
+
+// ══════════════════════════════════════════════════════════
+//  PRESETS & RESET
+// ══════════════════════════════════════════════════════════
+function applyPreset(name) {
+  resetAll(false);
+  const keys = PRESETS[name] || [];
+  keys.forEach(key => {
+    const cb = document.getElementById('cb_' + key.replace(/[^a-zA-Z0-9]/g,'_'));
+    if (cb) cb.checked = true;
+  });
+  updateChart();
+}
+
+function resetAll(doUpdate = true) {
+  document.querySelectorAll('#varList input[type=checkbox]').forEach(el => el.checked = false);
+  if (doUpdate) updateChart();
+}
+
+// ══════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════
+window.addEventListener('load', () => {
+  initChart();
+  renderVarList();
+  initYearSlider();
+
+  document.getElementById('normalizeToggle').addEventListener('change', updateChart);
+  document.getElementById('markersToggle').addEventListener('change', () => {
+    chart.update('none');
+    setTimeout(updateAnnotations, 60);
+  });
+
+  // Default: Great Reset preset
+  applyPreset('greatreset');
+});
+
+window.addEventListener('resize', () => setTimeout(updateAnnotations, 120));
+</script>
+</body>
+</html>

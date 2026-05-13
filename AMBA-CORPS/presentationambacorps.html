@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Download PPT | THE GREAT RESET 2030</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #030712;
+            --card-bg: rgba(17, 24, 39, 0.6);
+            --card-border: rgba(59, 130, 246, 0.3);
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.6);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.08) 0%, transparent 40%);
+            background-attachment: fixed;
+        }
+
+        /* ══════ GRID BACKGROUND ANIMATION ══════ */
+        .bg-grid {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background-image: 
+                linear-gradient(to right, rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -1;
+            mask-image: linear-gradient(to bottom, black 40%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to bottom, black 40%, transparent 100%);
+        }
+
+        /* ══════ HEADER / LOGO PERUSAHAAN ══════ */
+        header {
+            padding: 30px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            position: relative;
+            z-index: 10;
+        }
+
+        .company-logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-decoration: none;
+        }
+
+        /* Tempat logoamba.png */
+        .company-logo img {
+            height: 45px;
+            width: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 0 8px rgba(255,255,255,0.2));
+        }
+
+        .company-name {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 1.5rem;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, #ffffff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .system-status {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            color: var(--accent);
+            border: 1px solid var(--card-border);
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: rgba(59, 130, 246, 0.1);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pulse-dot {
+            width: 8px; height: 8px;
+            background-color: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #10b981;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        /* ══════ MAIN CONTENT & CARD ══════ */
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 10;
+        }
+
+        .download-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 50px;
+            max-width: 650px;
+            width: 100%;
+            text-align: center;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 30px rgba(59, 130, 246, 0.15) inset;
+            animation: float 6s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Aksen glow di dalam card */
+        .download-card::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.03) 0%, transparent 50%);
+            transform: rotate(30deg);
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .subtitle {
+            font-family: 'Fira Code', monospace;
+            color: var(--accent);
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .title {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+        }
+
+        .description {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            line-height: 1.6;
+            margin-bottom: 40px;
+            max-width: 90%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* ══════ TOMBOL DOWNLOAD BESAR ══════ */
+        .btn-download {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            border: 1px solid #60a5fa;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 20px 30px;
+            border-radius: 16px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.4);
+            max-width: 100%;
+        }
+
+        .btn-download:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 20px 35px rgba(37, 99, 235, 0.6);
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            border-color: #93c5fd;
+        }
+
+        /* Efek kilap saat hover */
+        .btn-download::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transform: skewX(-20deg);
+            transition: 0.5s;
+        }
+        .btn-download:hover::after { left: 150%; }
+
+        /* Tempat ppt.png di dalam tombol */
+        .btn-download img.ppt-logo {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+
+        .btn-text-wrapper {
+            text-align: left;
+        }
+
+        .btn-text-main {
+            font-size: 1.25rem;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .btn-text-sub {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            color: #bfdbfe;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .file-size {
+            background: rgba(0,0,0,0.2);
+            padding: 2px 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* ══════ TOMBOL KEMBALI (POJOK KIRI BAWAH) ══════ */
+        .btn-back {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(17, 24, 39, 0.8);
+            border: 1px solid var(--card-border);
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.2s ease;
+            z-index: 50;
+        }
+
+        .btn-back:hover {
+            color: #fff;
+            border-color: var(--accent);
+            background: rgba(30, 58, 138, 0.5);
+            transform: translateX(-3px);
+        }
+
+        .btn-back svg {
+            width: 18px; height: 18px;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 640px) {
+            header { padding: 20px; flex-direction: column; gap: 15px; }
+            .download-card { padding: 30px 20px; }
+            .btn-download { flex-direction: column; text-align: center; gap: 15px; }
+            .btn-text-wrapper { text-align: center; }
+            .btn-back { bottom: 15px; left: 15px; padding: 10px 15px; }
+            .btn-text-sub { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Animasi Background Jaring/Matrix -->
+    <div class="bg-grid"></div>
+
+    <!-- Header dengan Logo Perusahaan -->
+    <header>
+        <a href="ambacorps.html" class="company-logo">
+            <!-- INI LOGO PERUSAHAAN (logoamba.png) -->
+            <img src="logoamba.png" alt="Logo">
+            <span class="company-name">AMBA-CORPS</span>
+        </a>
+        <div class="system-status">
+            <div class="pulse-dot"></div>
+            SECURE SERVER
+        </div>
+    </header>
+
+    <!-- Konten Utama: Card Download -->
+    <main>
+        <div class="download-card">
+            <span class="subtitle">Artifact Retrieval System</span>
+            <h1 class="title">The Great<br>Reset 2030</h1>
+            <p class="description">
+                Akses dokumen presentasi eksklusif yang berisi data kuantitatif, analisis siklus kekaisaran, dan prediksi disrupsi teknologi (Tugas Informatika 11 MIPA 4).
+            </p>
+
+            <!-- TOMBOL DOWNLOAD - Nama File Sudah Diperbaiki menjadi 11 MIPA 4 -->
+            <a href="THE GREAT RESET 2030 (TUGAS INFORMATIKA 11 MIPA 4).pptx" class="btn-download" download>
+                <!-- INI LOGO PPT DI DALAM TOMBOL (ppt.png) -->
+                <img src="ppt.png" alt="PPT Icon" class="ppt-logo">
+                
+                <div class="btn-text-wrapper">
+                    <span class="btn-text-main">Download Presentation</span>
+                    <div class="btn-text-sub">
+                        <span>.PPTX Document</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </main>
+
+    <!-- TOMBOL BACK KE HOME (POJOK KIRI BAWAH) -->
+    <a href="ambacorps.html" class="btn-back">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+        </svg>
+        Kembali ke Home
+    </a>
+
+</body>
+</html>
