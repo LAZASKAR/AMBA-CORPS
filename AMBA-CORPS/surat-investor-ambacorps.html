@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surat Pemberitahuan Investor - AMBA CORPS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        amba: {
+                            gold: '#D4AF37',
+                            dark: '#0B0F19',
+                            navy: '#1A233A',
+                            light: '#F8F9FA'
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'fade-in-up': 'fadeInUp 1s ease-out forwards',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-15px)' },
+                        },
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(30px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0B0F19;
+            color: #e2e8f0;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Background grid effect */
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-image: 
+                linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -2;
+        }
+
+        /* Glowing orbs in background */
+        .glow-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            z-index: -1;
+        }
+        .orb-1 {
+            top: -100px;
+            left: -100px;
+            width: 400px;
+            height: 400px;
+            background: rgba(212, 175, 55, 0.3); /* Gold glow */
+        }
+        .orb-2 {
+            bottom: -150px;
+            right: -50px;
+            width: 500px;
+            height: 500px;
+            background: rgba(26, 35, 58, 0.8); /* Navy glow */
+        }
+
+        /* Glassmorphism card effect */
+        .glass-card {
+            background: rgba(26, 35, 58, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Logo Animation CSS (logoambacorps.html terintegrasi di sini) */
+        .logo-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto;
+            perspective: 1000px;
+        }
+
+        .logo-ring {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 2px solid transparent;
+            border-radius: 50%;
+            border-top-color: #D4AF37;
+            border-bottom-color: #D4AF37;
+            animation: spin 8s linear infinite;
+        }
+
+        .logo-ring-inner {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            width: calc(100% - 20px);
+            height: calc(100% - 20px);
+            border: 2px solid transparent;
+            border-radius: 50%;
+            border-left-color: rgba(212, 175, 55, 0.6);
+            border-right-color: rgba(212, 175, 55, 0.6);
+            animation: spin-reverse 6s linear infinite;
+        }
+
+        .logo-core {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #D4AF37;
+            text-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+            letter-spacing: 2px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes spin-reverse {
+            0% { transform: rotate(360deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        /* Custom text highlight */
+        .text-gradient {
+            background: linear-gradient(to right, #D4AF37, #FDE08B, #D4AF37);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: shine 4s linear infinite;
+        }
+
+        @keyframes shine {
+            to {
+                background-position: 200% center;
+            }
+        }
+
+        /* Staggered animation classes */
+        .animate-delay-100 { animation-delay: 100ms; opacity: 0; }
+        .animate-delay-200 { animation-delay: 200ms; opacity: 0; }
+        .animate-delay-300 { animation-delay: 300ms; opacity: 0; }
+        .animate-delay-400 { animation-delay: 400ms; opacity: 0; }
+        .animate-delay-500 { animation-delay: 500ms; opacity: 0; }
+        .animate-delay-600 { animation-delay: 600ms; opacity: 0; }
+
+        /* Document list hover effect */
+        .doc-item {
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+        .doc-item:hover {
+            background: rgba(212, 175, 55, 0.05);
+            border-color: rgba(212, 175, 55, 0.3);
+            transform: translateX(10px);
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex items-center justify-center p-4 sm:p-8">
+
+    <div class="bg-grid"></div>
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+
+    <div class="w-full max-w-4xl mx-auto relative z-10">
+        
+        <!-- Decoration top line -->
+        <div class="h-1 w-full bg-gradient-to-r from-transparent via-amba-gold to-transparent opacity-70 mb-8 rounded-full"></div>
+
+        <main class="glass-card rounded-2xl p-8 md:p-12 lg:p-16 relative overflow-hidden">
+            
+            <!-- Subtle watermark corner -->
+            <div class="absolute -top-10 -right-10 opacity-5 pointer-events-none">
+                <i class="fa-solid fa-building-columns text-[200px]"></i>
+            </div>
+
+            <header class="flex flex-col items-center mb-12 text-center animate-fade-in-up">
+                <!-- Integrasi logoamba.png -->
+                <div class="mb-6 animate-float flex justify-center">
+                    <img src="logoamba.png" alt="Logo AMBA CORPS" class="w-[120px] h-[120px] object-contain drop-shadow-[0_0_15px_rgba(212,175,55,0.6)]">
+                </div>
+                
+                <h1 class="font-serif text-3xl md:text-5xl font-bold tracking-wider text-white mb-2">AMBA <span class="text-gradient">CORPS</span></h1>
+                <p class="text-amba-gold tracking-[0.3em] text-sm uppercase font-semibold">Investment & Capital Management</p>
+                
+                <div class="w-24 h-[1px] bg-amba-gold/40 mt-8"></div>
+            </header>
+
+            <div class="flex flex-col md:flex-row justify-between items-start mb-10 text-gray-300 border-b border-white/10 pb-6 animate-fade-in-up animate-delay-100">
+                <div class="mb-4 md:mb-0">
+                    <p class="text-sm text-gray-500 uppercase tracking-widest mb-1">Kepada Yth.</p>
+                    <p class="font-serif text-xl font-semibold text-white">Eulis Saroh, S.Pd, M.P.</p>
+                    <p class="text-sm text-amba-gold mt-1"><i class="fa-solid fa-star text-xs mr-2"></i>Investor Kehormatan</p>
+                </div>
+                <div class="text-left md:text-right">
+                    <div class="inline-flex items-center bg-black/30 px-4 py-2 rounded-lg border border-white/5">
+                        <i class="fa-regular fa-calendar-days text-amba-gold mr-3"></i>
+                        <span class="font-mono text-sm">14 Mei 2026</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-6 text-gray-300 leading-relaxed text-lg font-light animate-fade-in-up animate-delay-200">
+                <h2 class="font-serif text-2xl text-white mb-6 text-center">PEMBERITAHUAN PEMBARUAN PROYEK</h2>
+
+                <p>
+                    Kepada investor yang terhormat,
+                </p>
+                <p class="text-justify">
+                    Kami dengan bangga menginformasikan bahwa kami baru saja menyelesaikan proses pengunggahan berkas-berkas komprehensif terkait proyek terbaru kami. Seluruh dokumen strategis kini telah tersedia dan dapat diakses melalui portal resmi kami di tautan berikut:
+                </p>
+
+                <!-- Tombol/Link Website -->
+                <div class="my-8 flex justify-center animate-fade-in-up animate-delay-300">
+                    <a href="https://lazaskar.github.io/AMBA-CORPS/AMBA-CORPS/ambacorps.html" target="_blank" rel="noopener noreferrer" 
+                       class="group relative inline-flex items-center justify-center px-8 py-4 font-bold text-white transition-all duration-300 bg-amba-navy border border-amba-gold/50 rounded-xl hover:bg-amba-gold hover:text-amba-dark focus:outline-none focus:ring-2 focus:ring-amba-gold focus:ring-offset-2 focus:ring-offset-amba-dark shadow-[0_0_15px_rgba(212,175,55,0.2)] hover:shadow-[0_0_25px_rgba(212,175,55,0.6)]">
+                        <span class="absolute inset-0 w-full h-full -mt-1 rounded-lg opacity-30 bg-gradient-to-b from-transparent via-transparent to-black pointer-events-none"></span>
+                        <i class="fa-solid fa-globe mr-3 group-hover:animate-pulse"></i>
+                        <span class="relative tracking-wider">Akses Portal Proyek AMBA CORPS</span>
+                        <i class="fa-solid fa-arrow-right ml-3 transform transition-transform group-hover:translate-x-1"></i>
+                    </a>
+                </div>
+
+                <p class="text-justify">
+                    Melalui portal tersebut, Anda diundang untuk mendalami secara detail progres dan rencana proyek kami yang mencakup:
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6 mb-8 animate-fade-in-up animate-delay-400">
+                    <div class="doc-item flex items-center p-4 rounded-lg bg-black/20">
+                        <div class="w-12 h-12 flex items-center justify-center rounded-full bg-blue-900/30 text-blue-400 mr-4">
+                            <i class="fa-regular fa-file-word text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-white">Whitepaper Perusahaan</h4>
+                            <p class="text-xs text-gray-500">Dokumen Eksekutif (.word)</p>
+                        </div>
+                    </div>
+
+                    <div class="doc-item flex items-center p-4 rounded-lg bg-black/20">
+                        <div class="w-12 h-12 flex items-center justify-center rounded-full bg-orange-900/30 text-orange-400 mr-4">
+                            <i class="fa-regular fa-file-powerpoint text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-white">Presentasi Perusahaan</h4>
+                            <p class="text-xs text-gray-500">Pitch Deck (.ppt)</p>
+                        </div>
+                    </div>
+
+                    <div class="doc-item flex items-center p-4 rounded-lg bg-black/20">
+                        <div class="w-12 h-12 flex items-center justify-center rounded-full bg-green-900/30 text-green-400 mr-4">
+                            <i class="fa-regular fa-file-excel text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-white">Data Analisis</h4>
+                            <p class="text-xs text-gray-500">Laporan Finansial (.excel)</p>
+                        </div>
+                    </div>
+
+                    <div class="doc-item flex items-center p-4 rounded-lg bg-black/20">
+                        <div class="w-12 h-12 flex items-center justify-center rounded-full bg-purple-900/30 text-purple-400 mr-4">
+                            <i class="fa-solid fa-chart-line text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-white">Visualisasi Data</h4>
+                            <p class="text-xs text-gray-500">Dashboard Interaktif (Website)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="text-justify">
+                    Kami berharap informasi yang disajikan dapat memberikan gambaran yang transparan dan komprehensif mengenai arah strategis perusahaan.
+                </p>
+                <p>
+                    Sekian pemberitahuan ini kami sampaikan. Terima kasih atas kepercayaan dan dukungan Anda yang berkelanjutan.
+                </p>
+            </div>
+
+            <div class="mt-16 flex flex-col items-end animate-fade-in-up animate-delay-500">
+                <div class="text-center">
+                    <p class="text-gray-400 mb-2">Hormat kami,</p>
+                    <!-- Signature representation -->
+                    <div class="font-serif italic text-3xl text-amba-gold my-4 opacity-80" style="font-family: 'Playfair Display', serif;">
+                        Amba Corps
+                    </div>
+                    <p class="font-bold tracking-wider text-white uppercase border-t border-white/20 pt-2 px-4">
+                        PT. Amba Corps
+                    </p>
+                    <p class="text-xs text-gray-500 mt-1">Board of Directors</p>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Footer Decoration -->
+        <div class="text-center mt-6 text-gray-600 text-xs animate-fade-in-up animate-delay-600">
+            <p>&copy; 2026 PT. AMBA CORPS. All rights reserved. Confidential Document.</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Create simple dust particles effect
+            const container = document.body;
+            const particleCount = 20;
+
+            for (let i = 0; i < particleCount; i++) {
+                createParticle(container);
+            }
+
+            function createParticle(container) {
+                const particle = document.createElement('div');
+                
+                // Randomize properties
+                const size = Math.random() * 3 + 1;
+                const posX = Math.random() * 100;
+                const posY = Math.random() * 100;
+                const delay = Math.random() * 5;
+                const duration = Math.random() * 10 + 10;
+                
+                // Style particle
+                particle.style.position = 'fixed';
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.background = 'rgba(212, 175, 55, 0.3)'; // Gold dust
+                particle.style.borderRadius = '50%';
+                particle.style.left = `${posX}vw`;
+                particle.style.top = `${posY}vh`;
+                particle.style.pointerEvents = 'none';
+                particle.style.zIndex = '-1';
+                
+                // Animate
+                particle.animate([
+                    { transform: `translate(0, 0) scale(1)`, opacity: 0 },
+                    { transform: `translate(${Math.random() * 100 - 50}px, -${Math.random() * 100 + 50}px) scale(${Math.random() + 0.5})`, opacity: 0.5 },
+                    { transform: `translate(${Math.random() * 200 - 100}px, -${Math.random() * 200 + 100}px) scale(0)`, opacity: 0 }
+                ], {
+                    duration: duration * 1000,
+                    delay: delay * 1000,
+                    iterations: Infinity,
+                    easing: 'linear'
+                });
+                
+                container.appendChild(particle);
+            }
+        });
+    </script>
+</body>
+</html>
